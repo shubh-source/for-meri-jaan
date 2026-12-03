@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Jaan, My Princess, My World ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <!-- Ambient Canvas for Floating Petals, Hearts & Celebration Fireworks -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Pill -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <span class="pulse-dot"></span>
+      <span id="topSubtitle">Made with all my heart</span>
+    </div>
+  </header>
+
+  <!-- Progress Indicator -->
+  <nav class="progress-rail" aria-label="Journey progress">
+    <button class="rail-dot active" data-step="0" title="Envelope"></button>
+    <button class="rail-dot" data-step="1" title="My Apology"></button>
+    <button class="rail-dot" data-step="2" title="Mood & Promises"></button>
+    <button class="rail-dot" data-step="3" title="Forgive Me?"></button>
+    <button class="rail-dot" data-step="4" title="Your Coupons"></button>
+    <button class="rail-dot" data-step="5" title="1,000 Threads About You"></button>
+    <button class="rail-dot" data-step="6" title="Particle Rose"></button>
+  </nav>
+
+  <main class="stage-container">
+    <!-- STAGE 0: THE SEALED ENVELOPE -->
+    <section class="stage active" id="stage-0" data-stage="0">
+      <div class="glass-card hero-card">
+        <div class="crown-badge">👑 For My Princess</div>
+        <h1 class="hero-title">
+          Hey <span class="highlight-name" data-bind="herName">Meri Jaan</span>...
+        </h1>
+        <p class="hero-subtitle">
+          I know I messed up, and seeing you upset hurts me more than anything.
+          Please open this little piece of my heart.
+        </p>
+
+        <div class="envelope-wrapper" id="envelopeTrigger" role="button" tabindex="0" aria-label="Open apology envelope">
+          <div class="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-letter">
+              <p class="handwritten">I'm so sorry, Wifey ❤️</p>
+            </div>
+            <div class="envelope-body"></div>
+            <div class="wax-seal">
+              <span>❤️</span>
+            </div>
+          </div>
+          <p class="tap-hint">Tap the heart seal to open</p>
+        </div>
+
+        <div class="nav-row center-only">
+          <button class="primary-btn" id="openHeartBtn">
+            <span>Open My Heart</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: THE HEARTFELT APOLOGY -->
+    <section class="stage" id="stage-1" data-stage="1">
+      <div class="glass-card apology-card">
+        <span class="section-tag">From <span data-bind="myName">Yours Forever</span></span>
+        <h2 class="section-title">
+          You are my <span class="script-accent">whole world</span>
+        </h2>
+
+        <div class="letter-box">
+          <p class="letter-greeting">
+            My dearest <span data-bind="herName">Jaan</span>,
+          </p>
+          <p class="letter-body" id="customMessageDisplay">
+            I know I hurt you, and I hate that I was the reason behind even a single tear or frown on your face. You aren't just my girlfriend—you are my princess, my wifey, and my entire duniya. No ego, no excuse is ever bigger than your smile.
+          </p>
+          <p class="letter-signoff">
+            — Always &amp; only yours, <span data-bind="myName">Your Idiot</span> ❤️
+          </p>
+        </div>
+
+        <div class="reasons-grid">
+          <button class="flip-card" type="button">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <span class="card-emoji">🥺</span>
+                <h3>Why I'm Sorry</h3>
+                <span class="flip-hint">Tap to read</span>
+              </div>
+              <div class="flip-back">
+                <p>Because you deserve patience, warmth, and someone who protects your peace—never someone who tests it.</p>
+              </div>
+            </div>
+          </button>
+
+          <button class="flip-card" type="button">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <span class="card-emoji">👑</span>
+                <h3>What You Mean To Me</h3>
+                <span class="flip-hint">Tap to read</span>
+              </div>
+              <div class="flip-back">
+                <p>You're my home, my best friend, my princess, and my future. My day starts and ends with you.</p>
+              </div>
+            </div>
+          </button>
+
+          <button class="flip-card" type="button">
+            <div class="flip-inner">
+              <div class="flip-front">
+                <span class="card-emoji">🤝</span>
+                <h3>My Promise</h3>
+                <span class="flip-hint">Tap to read</span>
+              </div>
+              <div class="flip-back">
+                <p>I'll listen better, hold you closer, and never let you go to sleep feeling unloved or unheard.</p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <div class="nav-row">
+          <button class="ghost-btn" data-prev>← Back</button>
+          <button class="primary-btn" data-next>Next: Check Your Mood →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: MOOD METER & PROMISE COLLECTOR -->
+    <section class="stage" id="stage-2" data-stage="2">
+      <div class="glass-card interactive-card">
+        <span class="section-tag">Interactive Corner</span>
+        <h2 class="section-title">How mad is my <span class="script-accent">Princess</span> right now?</h2>
+
+        <div class="mood-meter-box">
+          <div class="mood-display">
+            <span id="moodEmoji" class="mood-emoji">😤</span>
+            <p id="moodText" class="mood-text">Still a little grumpy (and totally valid!)</p>
+          </div>
+          <input
+            type="range"
+            id="moodSlider"
+            min="0"
+            max="100"
+            value="65"
+            aria-label="Anger level slider"
+          />
+          <div class="mood-labels">
+            <span>Soft &amp; Melting 🥺</span>
+            <span>Thoda Gussa 😤</span>
+            <span>Full Volcano 🌋</span>
+          </div>
+        </div>
+
+        <div class="promises-box">
+          <div class="promises-header">
+            <h3>Tap all 5 hearts to unlock my promises</h3>
+            <span class="promise-counter" id="promiseCounter">0 / 5 unlocked</span>
+          </div>
+          <div class="promise-hearts" id="promiseHearts">
+            <!-- Populated by JS -->
+          </div>
+          <div class="promise-reveal" id="promiseReveal">
+            Tap any glowing heart above to see a promise just for you ✨
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button class="ghost-btn" data-prev>← Back</button>
+          <button class="primary-btn" data-next>Final Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: THE BIG QUESTION -->
+    <section class="stage" id="stage-3" data-stage="3">
+      <div class="glass-card question-card">
+        <div class="floating-bear" id="pleadingEmoji">🧸</div>
+        <h2 class="section-title">
+          Will you forgive this idiot, <span class="highlight-name" data-bind="herName">Meri Jaan</span>?
+        </h2>
+        <p class="question-sub" id="pleadingText">
+          I promise to make it up to you with all the love, care, and pampering you deserve.
+        </p>
+
+        <div class="arena" id="buttonArena">
+          <button class="yes-btn" id="yesBtn">
+            Yes, I Forgive You ❤️
+          </button>
+          <button class="no-btn" id="noBtn">
+            No, Still Angry 😤
+          </button>
+        </div>
+
+        <div class="hug-counter-bar">
+          <button class="hug-btn" id="sendHugBtn">
+            <span>🫂</span> Send a Virtual Hug (<span id="hugCount">0</span>)
+          </button>
+        </div>
+
+        <div class="nav-row center-only">
+          <button class="ghost-btn" data-prev>← Re-read my apology</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: CELEBRATION & WIFEY COUPONS -->
+    <section class="stage" id="stage-4" data-stage="4">
+      <div class="glass-card celebration-card">
+        <div class="crown-badge gold">🎉 She Said Yes!</div>
+        <h2 class="section-title">
+          Thank you, <span class="script-accent" data-bind="herName">Meri Duniya</span> ❤️
+        </h2>
+        <p class="celebration-sub">
+          You just made me the happiest guy alive. Here are your official <strong>Wifey Love Coupons</strong>—tap any to claim them whenever you want!
+        </p>
+
+        <div class="coupons-grid" id="couponsGrid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="certificate-box">
+          <p class="cert-title">Official Forever Note</p>
+          <p class="cert-text">
+            Signed with infinite love by <strong data-bind="myName">Yours Forever</strong> for my princess <strong data-bind="herName">Meri Jaan</strong>. No matter what, it's always you &amp; me. 💍✨
+          </p>
+        </div>
+
+        <div class="nav-row">
+          <button class="ghost-btn" id="moreConfettiBtn">✨ More Love &amp; Sparkles</button>
+          <button class="primary-btn" data-next>Next Surprise: Words From My Heart →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: 1,000+ EMOTIONAL THREADS ABOUT YOU (SIMPLE & DREAMY) -->
+    <section class="stage" id="stage-5" data-stage="5">
+      <div class="glass-card threads-card">
+        <div class="crown-badge">🧵 1,000 Threads Of My Heart</div>
+        <h2 class="section-title">
+          Words I Never Say Enough, <span class="script-accent" data-bind="herName">Jaan</span>
+        </h2>
+
+        <div class="emotional-confession">
+          <p id="typewriterConfession" class="typewriter-text"></p>
+        </div>
+
+        <div class="featured-thread-box" id="featuredThreadBox">
+          <div class="origin-heart-wrap">
+            <span id="originHeart" class="origin-heart" aria-hidden="true">❤️</span>
+          </div>
+          <span class="thread-meta" id="featuredThreadMeta">Thread #0001 of 1,000</span>
+          <p class="featured-thread-text" id="featuredThreadText">
+            Even on my worst days, just hearing your voice makes everything feel safe again. ❤️
+          </p>
+        </div>
+
+        <div class="nav-row center-only">
+          <button class="primary-btn" id="pullThreadBtn">🧵 Next Thread</button>
+          <button class="ghost-btn" id="saveFeaturedThreadBtn">🤍 Keep This (<span id="savedThreadCount">0</span>)</button>
+        </div>
+
+        <div class="nav-row">
+          <button class="ghost-btn" data-prev>← Back to Coupons</button>
+          <button class="primary-btn" data-next>Final Surprise: For You 💐 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 6: 300,000-PARTICLE ASSEMBLING 3D BOUQUET -->
+    <section class="stage" id="stage-6" data-stage="6">
+      <div class="flower-stage-wrap">
+        <div class="crown-badge">💐 Final Surprise • 300,000 Particles</div>
+        <h2 class="section-title">
+          A Bouquet Woven For <span class="script-accent" data-bind="herName">Meri Jaan</span>
+        </h2>
+        <p class="flower-sub">
+          Every tiny spark moves on its own—and together they assemble into a 11-rose bouquet just for you.
+        </p>
+
+        <div class="flower-canvas-box">
+          <canvas id="flowerCanvas"></canvas>
+        </div>
+
+        <div class="nav-row center-only">
+          <button class="primary-btn" id="assembleFlowerBtn">💐 Assemble Bouquet</button>
+          <button class="ghost-btn" id="scatterFlowerBtn">✨ Scatter Stardust</button>
+          <button class="ghost-btn" data-prev>← Back</button>
+          <button class="ghost-btn" id="replayBtn">↺ Replay From Start</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Personalize Modal -->
+  <div class="modal-backdrop" id="customizeModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Personalize For Her ✏️</h3>
+        <button class="close-modal" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="customizeForm" class="modal-form">
+        <label>
+          Her Name / Nickname
+          <input type="text" id="inputHerName" placeholder="e.g. Meri Jaan, Princess, Ananya" maxlength="40" />
+        </label>
+        <label>
+          Your Name / Nickname
+          <input type="text" id="inputMyName" placeholder="e.g. Yours Forever, Rahul" maxlength="40" />
+        </label>
+        <label>
+          Your Custom Apology Note
+          <textarea
+            id="inputMessage"
+            rows="4"
+            placeholder="Write what's in your heart..."
+          ></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="copyShareLinkBtn">🔗 Copy Shareable Link</button>
+          <button type="submit" class="primary-btn">Save Changes ❤️</button>
+        </div>
+        <p class="share-status" id="shareStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js?v=10"></script>
+  <script src="flower.js?v=7"></script>
+</body>
+</html>
