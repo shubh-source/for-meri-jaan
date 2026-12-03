@@ -172,12 +172,16 @@
       const scatterBtn = document.getElementById("scatterFlowerBtn");
       if (!canvas) return;
 
-      const isMobile = /Mobi|Android/i.test(navigator.userAgent);
-      const PARTICLE_COUNT = isMobile ? 400000 : 1000000;
+      const isMobile = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth <= 768;
+      const PARTICLE_COUNT = isMobile ? 160000 : 1000000;
       let targetAssemble = 1.0;
       let currentAssemble = 0.0;
       let rotY = 0.0;
       let rotX = 0.22;
+      let targetRotY = 0.0;
+      let targetRotX = 0.22;
+      let velY = 0.0;
+      let velX = 0.0;
       let isDragging = false;
       let userHasDragged = false;
       let lastMouseX = 0;
@@ -194,8 +198,11 @@
       });
 
       canvas.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return;
         isDragging = true;
         userHasDragged = true;
+        velY = 0;
+        velX = 0;
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
         if (canvas.setPointerCapture) {
@@ -203,7 +210,8 @@
         }
       });
 
-      window.addEventListener("pointerup", () => {
+      window.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "touch") return;
         isDragging = false;
       });
 
@@ -212,6 +220,7 @@
       });
 
       canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
         const rect = canvas.getBoundingClientRect();
         pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -219,8 +228,10 @@
         if (isDragging) {
           const dx = e.clientX - lastMouseX;
           const dy = e.clientY - lastMouseY;
-          rotY += dx * 0.008;
-          rotX = Math.max(-0.45, Math.min(0.95, rotX + dy * 0.006));
+          velY = dx * 0.008;
+          velX = dy * 0.006;
+          targetRotY += velY;
+          targetRotX = Math.max(-0.45, Math.min(0.95, targetRotX + velX));
           lastMouseX = e.clientX;
           lastMouseY = e.clientY;
         }
@@ -231,6 +242,8 @@
           e.preventDefault();
           isDragging = true;
           userHasDragged = true;
+          velY = 0;
+          velX = 0;
           lastMouseX = e.touches[0].clientX;
           lastMouseY = e.touches[0].clientY;
         }
@@ -240,14 +253,12 @@
         if (e.touches.length === 1 && isDragging) {
           e.preventDefault();
           const t = e.touches[0];
-          const rect = canvas.getBoundingClientRect();
-          pointerNDC.x = ((t.clientX - rect.left) / rect.width) * 2 - 1;
-          pointerNDC.y = -(((t.clientY - rect.top) / rect.height) * 2 - 1);
-
           const dx = t.clientX - lastMouseX;
           const dy = t.clientY - lastMouseY;
-          rotY += dx * 0.01;
-          rotX = Math.max(-0.45, Math.min(0.95, rotX + dy * 0.008));
+          velY = dx * 0.011;
+          velX = dy * 0.008;
+          targetRotY += velY;
+          targetRotX = Math.max(-0.45, Math.min(0.95, targetRotX + velX));
           lastMouseX = t.clientX;
           lastMouseY = t.clientY;
         }
@@ -257,6 +268,10 @@
         isDragging = false;
         pointerNDC.x = -99;
         pointerNDC.y = -99;
+      });
+
+      canvas.addEventListener("touchcancel", () => {
+        isDragging = false;
       });
 
       canvas.addEventListener("pointerleave", () => {
@@ -646,9 +661,16 @@
         currentAssemble += (targetAssemble - currentAssemble) * 0.022;
         const elapsed = (now - startTime) * 0.001;
         if (!isDragging && !userHasDragged) {
-          // Gentle front-facing 3D sway until the user drags manually
-          rotY = Math.sin(elapsed * 0.45) * 0.32;
+          targetRotY = Math.sin(elapsed * 0.45) * 0.32;
+        } else if (!isDragging) {
+          // Smooth momentum inertia after finger/mouse release
+          targetRotY += velY;
+          targetRotX = Math.max(-0.45, Math.min(0.95, targetRotX + velX));
+          velY *= 0.92;
+          velX *= 0.92;
         }
+        rotY += (targetRotY - rotY) * 0.22;
+        rotX += (targetRotX - rotX) * 0.22;
         const aspect = canvas.width / Math.max(1, canvas.height);
 
         gl.clearColor(0, 0, 0, 0);
