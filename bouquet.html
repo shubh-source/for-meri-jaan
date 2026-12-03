@@ -178,6 +178,7 @@
       let rotY = 0.0;
       let rotX = 0.22;
       let isDragging = false;
+      let userHasDragged = false;
       let lastMouseX = 0;
       let lastMouseY = 0;
       let pointerNDC = { x: -99, y: -99 };
@@ -193,6 +194,7 @@
 
       canvas.addEventListener("pointerdown", (e) => {
         isDragging = true;
+        userHasDragged = true;
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
       });
@@ -670,9 +672,9 @@
       function renderFlower(now) {
         currentAssemble += (targetAssemble - currentAssemble) * 0.022;
         const elapsed = (now - startTime) * 0.001;
-        if (!isDragging) {
-          // Gentle front-facing 3D sway so the ribbon & "Dear Shuhu ♥" card never spin backwards
-          rotY = Math.sin(elapsed * 0.45) * 0.35;
+        if (!isDragging && !userHasDragged) {
+          // Gentle front-facing 3D sway until the user drags manually
+          rotY = Math.sin(elapsed * 0.45) * 0.32;
         }
         const aspect = canvas.width / Math.max(1, canvas.height);
 
