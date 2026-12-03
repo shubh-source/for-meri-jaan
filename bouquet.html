@@ -142,38 +142,6 @@
       background: rgba(255, 255, 255, 0.12);
       color: var(--text-main);
     }
-
-    /* Florist Gift Card tucked right above the Bouquet Ribbon */
-    .bouquet-gift-card {
-      position: absolute;
-      left: 50%;
-      top: 55%;
-      transform: translate(-50%, -50%);
-      padding: 6px 14px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #fff8fa, #ffe6ee);
-      border: 1.5px solid #ff85a3;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 16px rgba(255, 77, 121, 0.32);
-      color: #4a1028;
-      font-family: "Dancing Script", cursive;
-      font-size: 1.12rem;
-      font-weight: 700;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-    }
-
-    .bouquet-gift-card::after {
-      content: "";
-      position: absolute;
-      bottom: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2px;
-      height: 9px;
-      background: #ffd180;
-    }
   </style>
 </head>
 <body>
@@ -188,7 +156,6 @@
 
     <div class="flower-canvas-box">
       <canvas id="flowerCanvas"></canvas>
-      <div class="bouquet-gift-card" id="bouquetGiftCard">Dear Shuhu ❤️</div>
     </div>
 
     <div class="nav-row">
@@ -200,7 +167,6 @@
   <script>
     (() => {
       const canvas = document.getElementById("flowerCanvas");
-      const giftCard = document.getElementById("bouquetGiftCard");
       const assembleBtn = document.getElementById("assembleFlowerBtn");
       const scatterBtn = document.getElementById("scatterFlowerBtn");
       if (!canvas) return;
@@ -298,11 +264,37 @@
           });
         }
 
-        const totalRoseParticles = Math.floor(PARTICLE_COUNT * 0.66);
+        const totalRoseParticles = Math.floor(PARTICLE_COUNT * 0.62);
         const perRose = totalRoseParticles / roses.length;
-        const wrapEnd = totalRoseParticles + Math.floor(PARTICLE_COUNT * 0.186);
-        const ribbonEnd = wrapEnd + Math.floor(PARTICLE_COUNT * 0.06);
-        const stemsEnd = ribbonEnd + Math.floor(PARTICLE_COUNT * 0.047);
+        const wrapEnd = totalRoseParticles + Math.floor(PARTICLE_COUNT * 0.17);
+        const ribbonEnd = wrapEnd + Math.floor(PARTICLE_COUNT * 0.055);
+        const stemsEnd = ribbonEnd + Math.floor(PARTICLE_COUNT * 0.045);
+        const cardEnd = stemsEnd + Math.floor(PARTICLE_COUNT * 0.055); // 55k particles for "Dear Shuhu ♥" card
+
+        // Pre-sample "Dear Shuhu ♥" text pixels on an offscreen 2D canvas
+        const txtCanvas = document.createElement("canvas");
+        txtCanvas.width = 280;
+        txtCanvas.height = 96;
+        const tCtx = txtCanvas.getContext("2d");
+        tCtx.fillStyle = "#000";
+        tCtx.fillRect(0, 0, txtCanvas.width, txtCanvas.height);
+        tCtx.fillStyle = "#fff";
+        tCtx.font = "bold 40px Georgia, serif";
+        tCtx.textAlign = "center";
+        tCtx.textBaseline = "middle";
+        tCtx.fillText("Dear Shuhu ♥", txtCanvas.width / 2, txtCanvas.height / 2);
+        const imgData = tCtx.getImageData(0, 0, txtCanvas.width, txtCanvas.height).data;
+        const textPoints = [];
+        for (let py = 0; py < txtCanvas.height; py += 2) {
+          for (let px = 0; px < txtCanvas.width; px += 2) {
+            if (imgData[(py * txtCanvas.width + px) * 4] > 120) {
+              textPoints.push([
+                (px / txtCanvas.width - 0.5) * 0.34,
+                (0.5 - py / txtCanvas.height) * 0.12,
+              ]);
+            }
+          }
+        }
 
         for (let i = 0; i < PARTICLE_COUNT; i++) {
           const sTheta = Math.random() * Math.PI * 2;
@@ -457,9 +449,51 @@
             r = 0.12;
             g = 0.62 + 0.18 * (1 - t);
             b = 0.3;
-          } else {
+          } else if (i < cardEnd) {
+            // 3D Particle Gift Card right above the ribbon (y = -0.15, z = +0.25)
             const k = i - stemsEnd;
-            const totalExtra = PARTICLE_COUNT - stemsEnd;
+            const totalCard = cardEnd - stemsEnd;
+            const cardW = 0.36;
+            const cardH = 0.14;
+            const cardCenterY = -0.15;
+            const cardZ = 0.255;
+
+            if (k < totalCard * 0.45 && textPoints.length > 0) {
+              // "Dear Shuhu ♥" text made of deep crimson/rose particles slightly in front of card
+              const pt = textPoints[k % textPoints.length];
+              tx = pt[0] + (Math.random() - 0.5) * 0.002;
+              ty = cardCenterY + pt[1] + (Math.random() - 0.5) * 0.002;
+              tz = cardZ + 0.008;
+
+              r = 0.72;
+              g = 0.05;
+              b = 0.24;
+            } else if (k < totalCard * 0.58) {
+              // Glowing rose-gold border around the card
+              const side = Math.floor(Math.random() * 4);
+              const u = (Math.random() - 0.5);
+              if (side === 0) { tx = u * cardW; ty = cardCenterY + cardH * 0.5; }
+              else if (side === 1) { tx = u * cardW; ty = cardCenterY - cardH * 0.5; }
+              else if (side === 2) { tx = -cardW * 0.5; ty = cardCenterY + u * cardH; }
+              else { tx = cardW * 0.5; ty = cardCenterY + u * cardH; }
+              tz = cardZ + 0.004;
+
+              r = 1.0;
+              g = 0.52;
+              b = 0.68;
+            } else {
+              // Soft cream-blush card body
+              tx = (Math.random() - 0.5) * cardW;
+              ty = cardCenterY + (Math.random() - 0.5) * cardH;
+              tz = cardZ;
+
+              r = 1.0;
+              g = 0.93;
+              b = 0.95;
+            }
+          } else {
+            const k = i - cardEnd;
+            const totalExtra = PARTICLE_COUNT - cardEnd;
             if (k < totalExtra * 0.65) {
               const leafIdx = k % 8;
               const ang = (leafIdx * Math.PI * 2) / 8 + 0.25;
@@ -653,12 +687,6 @@
         gl.uniform2f(uMouse, pointerNDC.x, pointerNDC.y);
 
         gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
-
-        // Keep "Dear Shuhu ❤️" card centered right above the ribbon
-        if (giftCard) {
-          giftCard.style.opacity = currentAssemble > 0.72 ? String(Math.min(1, (currentAssemble - 0.72) / 0.25)) : "0";
-        }
-
         requestAnimationFrame(renderFlower);
       }
 
