@@ -3,7 +3,7 @@
 // =========================================================
 
 const DEFAULT_CONFIG = {
-  herName: "Meri Jaan",
+  herName: "Shuhu",
   myName: "Yours Forever",
   message:
     "I know I hurt you, and I hate that I was the reason behind even a single tear or frown on your face. You aren't just my girlfriend—you are my princess, my wifey, and my entire duniya. No ego, no excuse is ever bigger than your smile.",
@@ -139,7 +139,7 @@ if (soundToggle) {
 function loadConfig() {
   let config = { ...DEFAULT_CONFIG };
   try {
-    const saved = localStorage.getItem("apology_config_v1");
+    const saved = localStorage.getItem("apology_config_v2");
     if (saved) {
       config = { ...config, ...JSON.parse(saved) };
     }
@@ -206,7 +206,7 @@ customizeForm.addEventListener("submit", (e) => {
     message: inputMessage.value.trim() || DEFAULT_CONFIG.message,
   };
   try {
-    localStorage.setItem("apology_config_v1", JSON.stringify(activeConfig));
+    localStorage.setItem("apology_config_v2", JSON.stringify(activeConfig));
   } catch {
     // ignore
   }
