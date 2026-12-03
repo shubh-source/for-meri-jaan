@@ -271,15 +271,15 @@
         const stemsEnd = ribbonEnd + Math.floor(PARTICLE_COUNT * 0.045);
         const cardEnd = stemsEnd + Math.floor(PARTICLE_COUNT * 0.055); // 55k particles for "Dear Shuhu ♥" card
 
-        // Pre-sample "Dear Shuhu ♥" text pixels on an offscreen 2D canvas
+        // Pre-sample "Dear Shuhu ♥" text pixels on a high-res offscreen 2D canvas
         const txtCanvas = document.createElement("canvas");
-        txtCanvas.width = 280;
-        txtCanvas.height = 96;
+        txtCanvas.width = 420;
+        txtCanvas.height = 120;
         const tCtx = txtCanvas.getContext("2d");
         tCtx.fillStyle = "#000";
         tCtx.fillRect(0, 0, txtCanvas.width, txtCanvas.height);
         tCtx.fillStyle = "#fff";
-        tCtx.font = "bold 40px Georgia, serif";
+        tCtx.font = "bold 46px Georgia, serif";
         tCtx.textAlign = "center";
         tCtx.textBaseline = "middle";
         tCtx.fillText("Dear Shuhu ♥", txtCanvas.width / 2, txtCanvas.height / 2);
@@ -287,9 +287,9 @@
         const textPoints = [];
         for (let py = 0; py < txtCanvas.height; py += 2) {
           for (let px = 0; px < txtCanvas.width; px += 2) {
-            if (imgData[(py * txtCanvas.width + px) * 4] > 120) {
+            if (imgData[(py * txtCanvas.width + px) * 4] > 140) {
               textPoints.push([
-                (px / txtCanvas.width - 0.5) * 0.25,
+                (px / txtCanvas.width - 0.5) * 0.29,
                 (0.5 - py / txtCanvas.height) * 0.095,
               ]);
             }
@@ -453,21 +453,21 @@
             // 3D Particle Gift Card sized to match the ribbon, tucked cleanly right above it
             const k = i - stemsEnd;
             const totalCard = cardEnd - stemsEnd;
-            const cardW = 0.27;
-            const cardH = 0.105;
+            const cardW = 0.32;
+            const cardH = 0.115;
             const cardCenterY = -0.19;
             const cardZ = 0.295;
 
             if (k < totalCard * 0.45 && textPoints.length > 0) {
               // "Dear Shuhu ♥" crisp dark-crimson particles clearly in front of card
               const pt = textPoints[k % textPoints.length];
-              tx = pt[0] + (Math.random() - 0.5) * 0.0015;
-              ty = cardCenterY + pt[1] + (Math.random() - 0.5) * 0.0015;
-              tz = cardZ + 0.016;
+              tx = pt[0];
+              ty = cardCenterY + pt[1];
+              tz = cardZ + 0.018;
 
-              r = 0.48;
-              g = 0.02;
-              b = 0.16;
+              r = 0.42;
+              g = 0.01;
+              b = 0.14;
             } else if (k < totalCard * 0.58) {
               // Crisp rose-gold border around the card
               const side = Math.floor(Math.random() * 4);
@@ -669,11 +669,11 @@
 
       function renderFlower(now) {
         currentAssemble += (targetAssemble - currentAssemble) * 0.022;
-        if (!isDragging) {
-          rotY += 0.0035;
-        }
-
         const elapsed = (now - startTime) * 0.001;
+        if (!isDragging) {
+          // Gentle front-facing 3D sway so the ribbon & "Dear Shuhu ♥" card never spin backwards
+          rotY = Math.sin(elapsed * 0.45) * 0.35;
+        }
         const aspect = canvas.width / Math.max(1, canvas.height);
 
         gl.clearColor(0, 0, 0, 0);
