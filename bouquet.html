@@ -142,6 +142,38 @@
       background: rgba(255, 255, 255, 0.12);
       color: var(--text-main);
     }
+
+    /* Florist Gift Card hanging on the Bouquet Ribbon */
+    .bouquet-gift-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #fff8fa, #ffe6ee);
+      border: 1.5px solid #ff85a3;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(255, 77, 121, 0.35);
+      color: #4a1028;
+      font-family: "Dancing Script", cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .bouquet-gift-card::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 8px;
+      background: #ffd180;
+    }
   </style>
 </head>
 <body>
@@ -156,6 +188,7 @@
 
     <div class="flower-canvas-box">
       <canvas id="flowerCanvas"></canvas>
+      <div class="bouquet-gift-card" id="bouquetGiftCard">Dear Shuhu ❤️</div>
     </div>
 
     <div class="nav-row">
@@ -167,6 +200,7 @@
   <script>
     (() => {
       const canvas = document.getElementById("flowerCanvas");
+      const giftCard = document.getElementById("bouquetGiftCard");
       const assembleBtn = document.getElementById("assembleFlowerBtn");
       const scatterBtn = document.getElementById("scatterFlowerBtn");
       if (!canvas) return;
@@ -619,6 +653,31 @@
         gl.uniform2f(uMouse, pointerNDC.x, pointerNDC.y);
 
         gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
+
+        // Position the "Dear Shuhu ❤️" gift card right on the ribbon knot (0, -0.32, 0.17)
+        if (giftCard) {
+          const px = 0;
+          const py = -0.34;
+          const pz = 0.17;
+          const cy = Math.cos(rotY);
+          const sy = Math.sin(rotY);
+          const r1x = px * cy - pz * sy;
+          const r1z = px * sy + pz * cy;
+          const cx = Math.cos(rotX);
+          const sx = Math.sin(rotX);
+          const r2y = py * cx - r1z * sx;
+          const r2z = py * sx + r1z * cx;
+          const zDist = 2.05 + r2z;
+          const ndcX = (r1x / (zDist * aspect)) * 2.2;
+          const ndcY = ((r2y + 0.12) / zDist) * 2.2;
+
+          const screenX = (ndcX * 0.5 + 0.5) * 100;
+          const screenY = (-ndcY * 0.5 + 0.5) * 100;
+          giftCard.style.left = `${screenX}%`;
+          giftCard.style.top = `${screenY}%`;
+          giftCard.style.opacity = currentAssemble > 0.72 ? String(Math.min(1, (currentAssemble - 0.72) / 0.25)) : "0";
+        }
+
         requestAnimationFrame(renderFlower);
       }
 
