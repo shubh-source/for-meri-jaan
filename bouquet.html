@@ -289,8 +289,8 @@
           for (let px = 0; px < txtCanvas.width; px += 2) {
             if (imgData[(py * txtCanvas.width + px) * 4] > 120) {
               textPoints.push([
-                (px / txtCanvas.width - 0.5) * 0.34,
-                (0.5 - py / txtCanvas.height) * 0.12,
+                (px / txtCanvas.width - 0.5) * 0.25,
+                (0.5 - py / txtCanvas.height) * 0.095,
               ]);
             }
           }
@@ -450,46 +450,46 @@
             g = 0.62 + 0.18 * (1 - t);
             b = 0.3;
           } else if (i < cardEnd) {
-            // 3D Particle Gift Card right above the ribbon (y = -0.15, z = +0.25)
+            // 3D Particle Gift Card sized to match the ribbon, tucked cleanly right above it
             const k = i - stemsEnd;
             const totalCard = cardEnd - stemsEnd;
-            const cardW = 0.36;
-            const cardH = 0.14;
-            const cardCenterY = -0.15;
-            const cardZ = 0.255;
+            const cardW = 0.27;
+            const cardH = 0.105;
+            const cardCenterY = -0.19;
+            const cardZ = 0.295;
 
             if (k < totalCard * 0.45 && textPoints.length > 0) {
-              // "Dear Shuhu ♥" text made of deep crimson/rose particles slightly in front of card
+              // "Dear Shuhu ♥" crisp dark-crimson particles clearly in front of card
               const pt = textPoints[k % textPoints.length];
-              tx = pt[0] + (Math.random() - 0.5) * 0.002;
-              ty = cardCenterY + pt[1] + (Math.random() - 0.5) * 0.002;
-              tz = cardZ + 0.008;
+              tx = pt[0] + (Math.random() - 0.5) * 0.0015;
+              ty = cardCenterY + pt[1] + (Math.random() - 0.5) * 0.0015;
+              tz = cardZ + 0.016;
 
-              r = 0.72;
-              g = 0.05;
-              b = 0.24;
+              r = 0.48;
+              g = 0.02;
+              b = 0.16;
             } else if (k < totalCard * 0.58) {
-              // Glowing rose-gold border around the card
+              // Crisp rose-gold border around the card
               const side = Math.floor(Math.random() * 4);
               const u = (Math.random() - 0.5);
               if (side === 0) { tx = u * cardW; ty = cardCenterY + cardH * 0.5; }
               else if (side === 1) { tx = u * cardW; ty = cardCenterY - cardH * 0.5; }
               else if (side === 2) { tx = -cardW * 0.5; ty = cardCenterY + u * cardH; }
               else { tx = cardW * 0.5; ty = cardCenterY + u * cardH; }
-              tz = cardZ + 0.004;
+              tz = cardZ + 0.008;
 
-              r = 1.0;
-              g = 0.52;
-              b = 0.68;
+              r = 0.98;
+              g = 0.35;
+              b = 0.55;
             } else {
-              // Soft cream-blush card body
+              // Clean bright cream card body
               tx = (Math.random() - 0.5) * cardW;
               ty = cardCenterY + (Math.random() - 0.5) * cardH;
               tz = cardZ;
 
               r = 1.0;
-              g = 0.93;
-              b = 0.95;
+              g = 0.95;
+              b = 0.97;
             }
           } else {
             const k = i - cardEnd;
