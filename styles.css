@@ -1139,6 +1139,7 @@ body {
   height: 100%;
   display: block;
   cursor: grab;
+  touch-action: none;
 }
 
 #flowerCanvas:active {

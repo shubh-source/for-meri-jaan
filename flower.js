@@ -63,9 +63,42 @@
     isDragging = true;
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    }
   });
 
   window.addEventListener("pointerup", () => {
+    isDragging = false;
+  });
+
+  window.addEventListener("pointercancel", () => {
+    isDragging = false;
+  });
+
+  canvas.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      isDragging = true;
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 1 && isDragging) {
+      e.preventDefault();
+      const t = e.touches[0];
+      const dx = t.clientX - lastMouseX;
+      const dy = t.clientY - lastMouseY;
+      rotY += dx * 0.01;
+      rotX = Math.max(-0.45, Math.min(0.95, rotX + dy * 0.008));
+      lastMouseX = t.clientX;
+      lastMouseY = t.clientY;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener("touchend", () => {
     isDragging = false;
   });
 
