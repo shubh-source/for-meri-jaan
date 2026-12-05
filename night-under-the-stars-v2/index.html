@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040814" />
+  <title>A Night Under The Stars</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D night landscape"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-stars" aria-hidden="true"></div>
+    <div class="loader-content">
+      <div class="moon-loader" aria-hidden="true"></div>
+      <p class="loader-title">A Night Under The Stars</p>
+      <div class="loader-progress" aria-hidden="true">
+        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+      </div>
+      <p id="loader-subtitle" class="loader-subtitle">Preparing the night sky...</p>
+    </div>
+  </div>
+
+  <!-- Error Fallback -->
+  <div id="error-overlay" class="hidden" role="alert">
+    <div class="error-card">
+      <h2>Unable to Start 3D Scene</h2>
+      <p id="error-message">Your browser or device could not initialize WebGL. Please try a modern browser with hardware acceleration enabled.</p>
+    </div>
+  </div>
+
+  <!-- Subtle Title Watermark -->
+  <header class="scene-header" id="scene-header">
+    <h1 id="header-title">A Night Under The Stars</h1>
+    <p id="header-subtitle" class="header-subtitle"></p>
+    <p id="header-date" class="header-date hidden"></p>
+    <p class="hint">Drag to look · Tap grass for fireflies · Scroll to zoom</p>
+  </header>
+
+  <!-- Subtle Floating Character Labels (optional, non-intrusive) -->
+  <div id="label-boy" class="char-label hidden" aria-hidden="true"></div>
+  <div id="label-girl" class="char-label hidden" aria-hidden="true"></div>
+
+  <!-- Cinematic Intro Overlay Elements -->
+  <div id="intro-title" class="intro-title hidden" aria-hidden="true">
+    <span id="intro-heading-text">A Night Under The Stars</span>
+    <p id="intro-subtitle-text" class="intro-subtitle"></p>
+  </div>
+
+  <button id="btn-explore" class="explore-prompt hidden" type="button">
+    Explore the Night
+  </button>
+
+  <button id="btn-skip-intro" class="skip-intro-pill hidden" type="button">
+    Skip Intro
+  </button>
+
+  <!-- Minimal Story Message Panel -->
+  <aside id="story-panel" class="story-panel hidden" role="dialog" aria-live="polite" aria-label="Memory message">
+    <button id="btn-close-story" class="story-close" type="button" aria-label="Close message">&times;</button>
+    <p id="story-label" class="story-label"></p>
+    <p id="story-text" class="story-text"></p>
+  </aside>
+
+  <!-- Reset Constellation Pill (visible only when stars are connected) -->
+  <button id="btn-reset-constellation" class="constellation-reset-pill hidden" type="button">
+    Reset Constellation
+  </button>
+
+  <!-- Optional Personal Message Screen -->
+  <section id="final-letter-overlay" class="final-letter-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="letter-heading">
+    <div class="loading-stars" aria-hidden="true"></div>
+    <div class="letter-card">
+      <h2 id="letter-heading" class="letter-heading"></h2>
+      <p id="letter-date" class="letter-date hidden"></p>
+      <p id="letter-body" class="letter-body"></p>
+      <button id="btn-close-letter" class="explore-prompt letter-close-btn" type="button">
+        Return to the Night
+      </button>
+    </div>
+  </section>
+
+  <!-- Personalization Settings Panel -->
+  <aside id="personalize-panel" class="personalize-panel hidden" role="dialog" aria-label="Personalize experience">
+    <div class="personalize-header">
+      <h2>Personalize</h2>
+      <button id="btn-close-personalize" class="story-close" type="button" aria-label="Close settings">&times;</button>
+    </div>
+
+    <div class="personalize-body">
+      <div class="field-grid-2">
+        <label class="field">
+          <span>Boy's Name</span>
+          <input id="inp-boy-name" type="text" maxlength="32" placeholder="Optional" />
+        </label>
+        <label class="field">
+          <span>Girl's Name</span>
+          <input id="inp-girl-name" type="text" maxlength="32" placeholder="Optional" />
+        </label>
+      </div>
+
+      <label class="field-checkbox">
+        <input id="inp-show-names" type="checkbox" checked />
+        <span>Show names softly above characters</span>
+      </label>
+
+      <label class="field">
+        <span>Main Title</span>
+        <input id="inp-title" type="text" maxlength="80" />
+      </label>
+
+      <label class="field">
+        <span>Subtitle</span>
+        <input id="inp-subtitle" type="text" maxlength="120" placeholder="Optional subtitle" />
+      </label>
+
+      <label class="field">
+        <span>Special Date</span>
+        <input id="inp-date" type="text" maxlength="40" placeholder="YYYY-MM-DD (e.g. 2026-12-04)" />
+      </label>
+
+      <label class="field">
+        <span>Hidden Star Message</span>
+        <textarea id="inp-hidden-msg" rows="2" maxlength="260"></textarea>
+      </label>
+
+      <label class="field">
+        <span>Moon Memory Message</span>
+        <input id="inp-mem-moon" type="text" maxlength="260" />
+      </label>
+
+      <label class="field">
+        <span>Fireflies Memory Message</span>
+        <input id="inp-mem-fireflies" type="text" maxlength="260" />
+      </label>
+
+      <label class="field">
+        <span>Hill Memory Message</span>
+        <input id="inp-mem-hill" type="text" maxlength="260" />
+      </label>
+
+      <label class="field">
+        <span>Personal Note Heading</span>
+        <input id="inp-note-heading" type="text" maxlength="100" />
+      </label>
+
+      <label class="field">
+        <span>Personal Note Message</span>
+        <textarea id="inp-note-body" rows="3" maxlength="600"></textarea>
+      </label>
+    </div>
+
+    <div class="personalize-actions">
+      <button id="btn-reset-personalize" class="btn-secondary" type="button">Reset Default</button>
+      <button id="btn-save-personalize" class="btn-primary" type="button">Save Settings</button>
+    </div>
+  </aside>
+
+  <!-- Atmosphere & Audio Mixer Popover (hidden by default) -->
+  <aside id="atmosphere-panel" class="atmosphere-panel hidden" aria-label="Atmosphere and audio settings">
+    <div class="panel-row">
+      <span class="panel-label">Wind</span>
+      <div class="segmented" role="group" aria-label="Wind intensity">
+        <button type="button" class="seg-btn" data-wind="gentle">Gentle</button>
+        <button type="button" class="seg-btn active" data-wind="normal">Normal</button>
+        <button type="button" class="seg-btn" data-wind="breezy">Breezy</button>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <span class="panel-label">Moonlight</span>
+      <button id="btn-moonlight" type="button" class="toggle-pill" aria-pressed="false">
+        <span class="toggle-text">Soft</span>
+      </button>
+    </div>
+
+    <div class="panel-row">
+      <span class="panel-label">Quality</span>
+      <div class="segmented" role="group" aria-label="Graphics quality">
+        <button type="button" class="seg-btn" data-quality="low">Low</button>
+        <button type="button" class="seg-btn" data-quality="medium">Med</button>
+        <button type="button" class="seg-btn active" data-quality="high">High</button>
+      </div>
+    </div>
+
+    <div class="panel-divider"></div>
+
+    <div class="panel-row slider-row">
+      <label class="panel-label" for="vol-wind">Breeze</label>
+      <input id="vol-wind" type="range" min="0" max="1" step="0.05" value="0.7" />
+    </div>
+    <div class="panel-row slider-row">
+      <label class="panel-label" for="vol-crickets">Crickets</label>
+      <input id="vol-crickets" type="range" min="0" max="1" step="0.05" value="0.65" />
+    </div>
+    <div class="panel-row slider-row">
+      <label class="panel-label" for="vol-music">Ambience</label>
+      <input id="vol-music" type="range" min="0" max="1" step="0.05" value="0.6" />
+    </div>
+  </aside>
+
+  <!-- Minimal Floating Controls -->
+  <nav class="controls-bar" id="controls-bar" aria-label="Scene controls">
+    <button id="btn-sound" class="ctrl-btn" type="button" aria-pressed="false" title="Toggle ambient night audio">
+      <svg class="icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span class="btn-label">Sound Off</span>
+    </button>
+
+    <button id="btn-camera" class="ctrl-btn" type="button" title="Switch camera view (Landscape / Couple / Sky)">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+      <span class="btn-label">Landscape</span>
+    </button>
+
+    <button id="btn-reset" class="ctrl-btn" type="button" title="Reset camera view">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span class="btn-label">Reset</span>
+    </button>
+
+    <button id="btn-meteor" class="ctrl-btn" type="button" title="Send a shooting star across the sky">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      <span class="btn-label">Wish</span>
+    </button>
+
+    <button id="btn-letter" class="ctrl-btn" type="button" title="Read personal note">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+      <span class="btn-label">Note</span>
+    </button>
+
+    <button id="btn-personalize" class="ctrl-btn" type="button" aria-pressed="false" title="Customize names, messages & date">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <span class="btn-label">Customize</span>
+    </button>
+
+    <button id="btn-atmosphere" class="ctrl-btn" type="button" aria-pressed="false" title="Atmosphere, wind, moonlight & sound mixer">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+      <span class="btn-label">Atmosphere</span>
+    </button>
+
+    <button id="btn-cinematic" class="ctrl-btn" type="button" aria-pressed="false" title="Toggle cinematic mode">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <path d="M2 8h20"></path>
+        <path d="M2 16h20"></path>
+      </svg>
+      <span class="btn-label">Cinematic</span>
+    </button>
+
+    <button id="btn-fullscreen" class="ctrl-btn" type="button" aria-pressed="false" title="Toggle fullscreen">
+      <svg class="icon icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <svg class="icon icon-fs-exit hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20"></polyline>
+        <polyline points="20 10 14 10 14 4"></polyline>
+        <line x1="14" y1="10" x2="21" y2="3"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <span class="btn-label">Fullscreen</span>
+    </button>
+  </nav>
+
+  <!-- Cinematic mode subtle exit pill -->
+  <button id="btn-exit-cinematic" class="exit-cinematic-pill hidden" type="button">
+    Exit Cinematic Mode
+  </button>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
