@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Promise for Shuhu 💍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-night: #080b18;
+      --amber: #f7c77c;
+      --amber-soft: #fde8c2;
+      --rose: #f3a6b5;
+      --gold: #f5d08a;
+      --glass: rgba(13, 16, 32, 0.62);
+      --glass-strong: rgba(12, 15, 30, 0.86);
+      --border: rgba(247, 199, 124, 0.25);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text: rgba(255, 248, 238, 0.96);
+      --muted: rgba(232, 220, 206, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-night);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    /* Ambient particle canvas (stars, bokeh, petals, sparkles) */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Warm cinematic vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 48%,
+        transparent 40%,
+        rgba(5, 7, 16, 0.56) 100%
+      );
+      z-index: 3;
+    }
+
+    /* Scene wrapper with smooth zoom camera */
+    .scene-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: 50% 62%;
+      transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .scene-stage.zoom-ring {
+      transform: scale(1.24) translateY(3%);
+    }
+
+    .scene-stage.zoom-celebrate {
+      transform: scale(1.06) translateY(1%);
+    }
+
+    .scene-svg {
+      width: min(100vw, 1180px);
+      height: 100vh;
+      max-height: 920px;
+      display: block;
+    }
+
+    /* SVG Animations */
+    .fairy-bulb {
+      animation: bulbGlow 3.2s ease-in-out infinite alternate;
+    }
+    .fairy-bulb:nth-child(even) {
+      animation-duration: 2.6s;
+      animation-delay: -1.1s;
+    }
+    .fairy-bulb:nth-child(3n) {
+      animation-duration: 3.8s;
+      animation-delay: -0.7s;
+    }
+    @keyframes bulbGlow {
+      from { opacity: 0.72; }
+      to { opacity: 1; }
+    }
+
+    .steam {
+      fill: none;
+      stroke: rgba(255, 240, 218, 0.34);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      animation: steamRise 4.2s ease-in-out infinite;
+    }
+    .steam.s2 { animation-delay: -1.6s; }
+    .steam.s3 { animation-delay: -2.8s; }
+    @keyframes steamRise {
+      0% { transform: translateY(6px); opacity: 0; }
+      35% { opacity: 0.45; }
+      100% { transform: translateY(-28px); opacity: 0; }
+    }
+
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: flicker 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1, 0.96) rotate(-2deg); opacity: 0.9; }
+      50% { transform: scale(0.95, 1.07) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1.04, 0.98) rotate(-1deg); opacity: 0.88; }
+    }
+
+    .hair-sway {
+      transform-origin: 65% 20%;
+      animation: hairBreeze 4.8s ease-in-out infinite;
+    }
+    @keyframes hairBreeze {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+
+    /* Ring box lid animation */
+    #boxLid {
+      transform-box: fill-box;
+      transform-origin: 0% 100%;
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .box-open #boxLid {
+      transform: rotate(-108deg);
+    }
+
+    /* Ring inside box rising & glowing */
+    #boxRing {
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+      opacity: 0.15;
+      transform: translate(0, 8px) scale(0.88);
+    }
+    .box-open #boxRing {
+      opacity: 1;
+      transform: translate(0, -14px) scale(1.08);
+    }
+    .ring-slip #boxRing {
+      opacity: 0;
+      transform: translate(62px, -36px) scale(0.75);
+    }
+
+    /* Moving boy arm + ring hand during slip */
+    #boyOfferingArm {
+      transform-origin: 416px 468px;
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring-slip #boyOfferingArm {
+      transform: rotate(-9deg) translate(16px, -10px);
+    }
+    .ring-worn #boyOfferingArm {
+      transform: rotate(-4deg) translate(8px, -4px);
+    }
+
+    /* Ring on girl's finger */
+    #wornRingGroup {
+      opacity: 0;
+      transform: scale(0.4);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ring-worn #wornRingGroup {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ring-halo-pulse {
+      animation: ringPulse 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.55; }
+      50% { transform: scale(1.3); opacity: 0.95; }
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .brand-pill,
+    .icon-btn {
+      pointer-events: auto;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    .brand-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.12rem;
+      color: var(--amber-soft);
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(26, 30, 56, 0.82);
+    }
+
+    /* Narrative caption floating gracefully in the night sky */
+    .story-caption {
+      position: fixed;
+      top: max(68px, 10vh);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90vw, 620px);
+      text-align: center;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .story-kicker {
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--amber);
+      opacity: 0.88;
+      margin-bottom: 6px;
+    }
+
+    .story-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.9rem, 5vw, 3.1rem);
+      font-weight: 600;
+      color: #fff4df;
+      text-shadow: 0 0 32px rgba(247, 199, 124, 0.4), 0 2px 14px rgba(0, 0, 0, 0.7);
+      line-height: 1.12;
+      margin-bottom: 6px;
+    }
+
+    .story-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.06rem, 2.7vw, 1.32rem);
+      color: rgba(250, 238, 222, 0.86);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+      line-height: 1.4;
+    }
+
+    /* Bottom interactive control bar */
+    .action-bar {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.48);
+      max-width: calc(100vw - 24px);
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .act-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .act-btn.primary {
+      background: linear-gradient(135deg, rgba(247, 199, 124, 0.34), rgba(243, 166, 181, 0.24));
+      border-color: rgba(247, 199, 124, 0.52);
+      color: #fff6e6;
+      box-shadow: 0 0 24px rgba(247, 199, 124, 0.22);
+    }
+
+    .act-btn.primary:hover {
+      box-shadow: 0 0 36px rgba(247, 199, 124, 0.38);
+      background: linear-gradient(135deg, rgba(247, 199, 124, 0.44), rgba(243, 166, 181, 0.32));
+    }
+
+    .act-btn.hidden {
+      display: none;
+    }
+
+    /* Close-up ring overlay card */
+    .closeup-card {
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -44%) scale(0.94);
+      z-index: 30;
+      width: min(92vw, 420px);
+      padding: 28px 26px 24px;
+      border-radius: 26px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(247, 199, 124, 0.38);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.62), 0 0 46px rgba(247, 199, 124, 0.14);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .closeup-card.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .closeup-ring-art {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .closeup-kicker {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+
+    .closeup-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.24rem, 3.4vw, 1.48rem);
+      line-height: 1.5;
+      color: #fff6e8;
+      margin-bottom: 12px;
+    }
+
+    .promise-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 12px 0 18px;
+    }
+
+    .promise-chip {
+      font-size: 0.72rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(247, 199, 124, 0.12);
+      border: 1px solid rgba(247, 199, 124, 0.26);
+      color: var(--amber-soft);
+    }
+
+    .closeup-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Intro overlay */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(28, 22, 42, 0.68),
+        rgba(5, 7, 16, 0.94)
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 1s ease, visibility 1s ease;
+      cursor: pointer;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.8rem, 8vw, 4.8rem);
+      font-weight: 600;
+      color: #fff4df;
+      text-shadow: 0 0 38px rgba(247, 199, 124, 0.42);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .intro-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.12rem, 3vw, 1.42rem);
+      color: rgba(246, 232, 214, 0.84);
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 199, 124, 0.52);
+      background: linear-gradient(135deg, rgba(247, 199, 124, 0.26), rgba(243, 166, 181, 0.18));
+      color: #fff6e6;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(247, 199, 124, 0.24);
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(247, 199, 124, 0.18); }
+      50% { box-shadow: 0 0 42px rgba(247, 199, 124, 0.38); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(4, 6, 14, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .step-dots {
+      position: fixed;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 240, 218, 0.26);
+      transition: background 0.3s ease, transform 0.3s ease, width 0.3s ease;
+    }
+    .s-dot.active {
+      width: 20px;
+      border-radius: 99px;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    @media (max-width: 600px) {
+      .scene-svg {
+        width: 155vw;
+        transform: translateY(-2%);
+      }
+      .story-caption {
+        top: max(62px, 8.5vh);
+      }
+      .act-btn {
+        padding: 10px 16px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Rooftop Café & Couple Scene -->
+  <div class="scene-stage" id="sceneStage">
+    <svg class="scene-svg" id="sceneSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-label="A boy putting a promise ring on a girl's finger at a moonlit rooftop cafe">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#050817" />
+          <stop offset="46%" stop-color="#101836" />
+          <stop offset="78%" stop-color="#2a2240" />
+          <stop offset="100%" stop-color="#4e303a" />
+        </linearGradient>
+
+        <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6dd" stop-opacity="0.45" />
+          <stop offset="40%" stop-color="#f7c77c" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#f7c77c" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="cafeGlow" cx="50%" cy="62%" r="48%">
+          <stop offset="0%" stop-color="#ffbd6b" stop-opacity="0.28" />
+          <stop offset="55%" stop-color="#e38262" stop-opacity="0.10" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="bulbHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff3ce" stop-opacity="0.92" />
+          <stop offset="32%" stop-color="#f7c77c" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#f7c77c" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="ringSpark" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="35%" stop-color="#ffe7ad" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#f7c77c" stop-opacity="0" />
+        </radialGradient>
+
+        <linearGradient id="skinWarm" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f3c9aa" />
+          <stop offset="100%" stop-color="#d79f7d" />
+        </linearGradient>
+
+        <linearGradient id="boyCoat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#222a42" />
+          <stop offset="100%" stop-color="#111626" />
+        </linearGradient>
+
+        <linearGradient id="girlDress" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6e2e49" />
+          <stop offset="55%" stop-color="#4e1f35" />
+          <stop offset="100%" stop-color="#2a111e" />
+        </linearGradient>
+
+        <linearGradient id="velvetGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#691c34" />
+          <stop offset="100%" stop-color="#2c0916" />
+        </linearGradient>
+
+        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1b1521" />
+          <stop offset="100%" stop-color="#0b0910" />
+        </linearGradient>
+      </defs>
+
+      <!-- Night Sky Backdrop -->
+      <rect x="0" y="0" width="1200" height="760" fill="url(#skyGrad)" />
+
+      <!-- Warm Moon -->
+      <g id="moonGroup">
+        <circle cx="910" cy="148" r="150" fill="url(#moonHalo)" />
+        <circle cx="910" cy="148" r="38" fill="#fff8e6" />
+        <circle cx="924" cy="140" r="34" fill="#0d142e" opacity="0.22" />
+      </g>
+
+      <!-- Distant City Skyline Silhouette -->
+      <g id="skyline" opacity="0.72" fill="#0c1022">
+        <rect x="0" y="420" width="88" height="220" />
+        <rect x="82" y="380" width="70" height="260" />
+        <rect x="148" y="445" width="96" height="195" />
+        <rect x="240" y="362" width="64" height="278" />
+        <rect x="300" y="410" width="110" height="230" />
+        <rect x="405" y="438" width="95" height="202" />
+        <rect x="740" y="430" width="84" height="210" />
+        <rect x="818" y="370" width="72" height="270" />
+        <rect x="886" y="405" width="96" height="235" />
+        <rect x="978" y="352" width="68" height="288" />
+        <rect x="1042" y="418" width="88" height="222" />
+        <rect x="1125" y="388" width="75" height="252" />
+        <!-- Tiny warm window lights -->
+        <g fill="#f7c77c" opacity="0.45">
+          <rect x="100" y="402" width="4" height="6" />
+          <rect x="116" y="422" width="4" height="6" />
+          <rect x="128" y="448" width="4" height="6" />
+          <rect x="260" y="388" width="4" height="6" />
+          <rect x="276" y="414" width="4" height="6" />
+          <rect x="256" y="442" width="4" height="6" />
+          <rect x="836" y="396" width="4" height="6" />
+          <rect x="854" y="426" width="4" height="6" />
+          <rect x="996" y="376" width="4" height="6" />
+          <rect x="1014" y="406" width="4" height="6" />
+          <rect x="1000" y="442" width="4" height="6" />
+          <rect x="1146" y="414" width="4" height="6" />
+        </g>
+      </g>
+
+      <!-- Warm Café Ambient Glow -->
+      <ellipse cx="600" cy="520" rx="460" ry="260" fill="url(#cafeGlow)" />
+
+      <!-- Rooftop Café Pergola Posts -->
+      <rect x="88" y="88" width="16" height="535" fill="#17121b" />
+      <rect x="1096" y="88" width="16" height="535" fill="#17121b" />
+      <rect x="64" y="80" width="1072" height="16" rx="4" fill="#1c1520" />
+
+      <!-- Rooftop Balcony Railing -->
+      <g stroke="#1c1522" stroke-width="5" fill="none">
+        <line x1="0" y1="538" x2="1200" y2="538" />
+        <line x1="0" y1="598" x2="1200" y2="598" stroke-width="4" />
+        <line x1="160" y1="538" x2="160" y2="598" stroke-width="3" />
+        <line x1="220" y1="538" x2="220" y2="598" stroke-width="3" />
+        <line x1="280" y1="538" x2="280" y2="598" stroke-width="3" />
+        <line x1="340" y1="538" x2="340" y2="598" stroke-width="3" />
+        <line x1="860" y1="538" x2="860" y2="598" stroke-width="3" />
+        <line x1="920" y1="538" x2="920" y2="598" stroke-width="3" />
+        <line x1="980" y1="538" x2="980" y2="598" stroke-width="3" />
+        <line x1="1040" y1="538" x2="1040" y2="598" stroke-width="3" />
+      </g>
+
+      <!-- Café Awning / Hanging Fairy Light Strings -->
+      <g id="fairyLights">
+        <path d="M96 108 Q360 220 600 132 Q860 226 1104 108" fill="none" stroke="#2c2432" stroke-width="2" />
+        <path d="M96 142 Q350 264 600 198 Q870 268 1104 142" fill="none" stroke="#2c2432" stroke-width="1.6" />
+        <!-- Top string bulbs -->
+        <g class="fairy-bulb"><circle cx="170" cy="144" r="24" fill="url(#bulbHalo)" /><circle cx="170" cy="144" r="4.5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="255" cy="166" r="24" fill="url(#bulbHalo)" /><circle cx="255" cy="166" r="4.5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="345" cy="176" r="26" fill="url(#bulbHalo)" /><circle cx="345" cy="176" r="5" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="435" cy="168" r="24" fill="url(#bulbHalo)" /><circle cx="435" cy="168" r="4.5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="520" cy="150" r="26" fill="url(#bulbHalo)" /><circle cx="520" cy="150" r="5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="600" cy="134" r="28" fill="url(#bulbHalo)" /><circle cx="600" cy="134" r="5.5" fill="#fff7e2" /></g>
+        <g class="fairy-bulb"><circle cx="685" cy="152" r="24" fill="url(#bulbHalo)" /><circle cx="685" cy="152" r="4.5" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="775" cy="170" r="26" fill="url(#bulbHalo)" /><circle cx="775" cy="170" r="5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="865" cy="178" r="24" fill="url(#bulbHalo)" /><circle cx="865" cy="178" r="4.5" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="955" cy="164" r="24" fill="url(#bulbHalo)" /><circle cx="955" cy="164" r="4.5" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="1040" cy="138" r="24" fill="url(#bulbHalo)" /><circle cx="1040" cy="138" r="4.5" fill="#fff5d6" /></g>
+        <!-- Lower string bulbs -->
+        <g class="fairy-bulb"><circle cx="215" cy="196" r="20" fill="url(#bulbHalo)" /><circle cx="215" cy="196" r="3.8" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="320" cy="222" r="22" fill="url(#bulbHalo)" /><circle cx="320" cy="222" r="4" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="445" cy="224" r="22" fill="url(#bulbHalo)" /><circle cx="445" cy="224" r="4" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="570" cy="204" r="22" fill="url(#bulbHalo)" /><circle cx="570" cy="204" r="4" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="715" cy="222" r="22" fill="url(#bulbHalo)" /><circle cx="715" cy="222" r="4" fill="#fff5d6" /></g>
+        <g class="fairy-bulb"><circle cx="845" cy="224" r="22" fill="url(#bulbHalo)" /><circle cx="845" cy="224" r="4" fill="#ffeec2" /></g>
+        <g class="fairy-bulb"><circle cx="975" cy="198" r="20" fill="url(#bulbHalo)" /><circle cx="975" cy="198" r="3.8" fill="#fff5d6" /></g>
+      </g>
+
+      <!-- Rooftop Wooden Deck -->
+      <rect x="0" y="596" width="1200" height="164" fill="url(#floorGrad)" />
+      <line x1="0" y1="598" x2="1200" y2="598" stroke="#3b2c32" stroke-width="2" />
+
+      <!-- Cozy Small Café Table (left background side) -->
+      <g id="cafeTable" transform="translate(215, 515)">
+        <!-- Table pedestal -->
+        <rect x="-5" y="10" width="10" height="92" fill="#181118" />
+        <ellipse cx="0" cy="102" rx="34" ry="8" fill="#120d13" />
+        <!-- Round tabletop -->
+        <ellipse cx="0" cy="8" rx="64" ry="13" fill="#2b1e24" stroke="#53393e" stroke-width="1.5" />
+        <!-- Two coffee cups with steam -->
+        <g transform="translate(-26, -6)">
+          <rect x="-9" y="-8" width="18" height="14" rx="4" fill="#efe2d4" />
+          <path d="M9 -4 Q15 -4 15 1 Q15 4 9 4" fill="none" stroke="#efe2d4" stroke-width="2" />
+          <path class="steam" d="M-2 -12 Q-6 -22 -1 -30" />
+          <path class="steam s2" d="M4 -12 Q8 -20 3 -28" />
+        </g>
+        <g transform="translate(28, -5)">
+          <rect x="-9" y="-8" width="18" height="14" rx="4" fill="#efe2d4" />
+          <path d="M9 -4 Q15 -4 15 1 Q15 4 9 4" fill="none" stroke="#efe2d4" stroke-width="2" />
+          <path class="steam s3" d="M0 -12 Q5 -22 0 -30" />
+        </g>
+        <!-- Flickering candle jar -->
+        <g transform="translate(0, -4)">
+          <circle cx="0" cy="-16" r="34" fill="url(#bulbHalo)" opacity="0.7" />
+          <rect x="-8" y="-12" width="16" height="18" rx="3" fill="rgba(255, 224, 175, 0.36)" stroke="rgba(255, 232, 196, 0.55)" stroke-width="1" />
+          <path class="candle-flame" d="M0 -18 C-4 -12 -3 -8 0 -7 C3 -8 4 -12 0 -18 Z" fill="#fff3c4" />
+        </g>
+      </g>
+
+      <!-- Potted Plant with Single Rose Vase (right background) -->
+      <g transform="translate(972, 540)">
+        <rect x="-24" y="8" width="48" height="58" rx="6" fill="#231922" />
+        <path d="M0 8 C-28 -26 -38 -52 -12 -74 C-4 -48 0 -22 0 8 Z" fill="#1e2d2c" />
+        <path d="M0 8 C28 -24 44 -48 20 -78 C8 -48 4 -20 0 8 Z" fill="#223532" />
+        <path d="M0 8 C-6 -32 0 -64 8 -90 C12 -60 8 -26 0 8 Z" fill="#182524" />
+      </g>
+
+      <!-- Warm Ground Reflection Under Couple -->
+      <ellipse cx="595" cy="618" rx="185" ry="22" fill="#f7b971" opacity="0.1" />
+
+      <!-- ===== THE COUPLE: BOY KNEELING & GIRL (SHUHU) ===== -->
+      <g id="coupleGroup">
+        <!-- BOY (left, kneeling on one knee) -->
+        <g id="boyFigure">
+          <!-- Back leg kneeling on deck -->
+          <path d="M404 548 L362 598 L332 598 C326 598 324 612 332 612 L378 612 L422 560 Z" fill="#121728" />
+          <!-- Front bent leg -->
+          <path d="M424 540 L488 536 L496 604 L518 604 C524 604 524 615 516 615 L478 615 L472 556 L418 558 Z" fill="#161c30" />
+          <!-- Torso leaning slightly forward with love -->
+          <path d="M398 424 C422 414 452 426 458 456 L450 546 L396 544 L388 468 C387 444 390 429 398 424 Z" fill="url(#boyCoat)" />
+          <!-- Crisp white collar shirt peeking -->
+          <path d="M426 420 L446 432 L434 448 L418 430 Z" fill="#efe6dc" opacity="0.92" />
+          <!-- Head & hair -->
+          <circle cx="432" cy="390" r="27" fill="url(#skinWarm)" />
+          <!-- Nose & gentle smile profile -->
+          <path d="M457 390 L462 395 L457 398" fill="none" stroke="#c88d6c" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M449 404 Q455 407 458 403" fill="none" stroke="#9b604d" stroke-width="1.4" stroke-linecap="round" />
+          <!-- Eye looking warmly at her -->
+          <circle cx="448" cy="386" r="2.2" fill="#231922" />
+          <!-- Stylish dark hair -->
+          <path d="M405 390 C402 364 426 352 449 360 C462 365 466 378 458 380 C448 372 430 374 420 388 C416 394 414 402 412 406 C407 402 405 396 405 390 Z" fill="#171420" />
+          <!-- Back supporting arm holding her palm gently -->
+          <path d="M422 456 Q468 476 520 470" fill="none" stroke="#181f36" stroke-width="22" stroke-linecap="round" />
+          <ellipse cx="526" cy="470" rx="12" ry="8" fill="url(#skinWarm)" />
+
+          <!-- Front arm that lifts the promise ring to her finger -->
+          <g id="boyOfferingArm">
+            <path d="M432 452 Q478 446 528 438" fill="none" stroke="#202844" stroke-width="20" stroke-linecap="round" />
+            <!-- Hand -->
+            <ellipse cx="534" cy="436" rx="11" ry="7.5" fill="url(#skinWarm)" />
+            <!-- Velvet Ring Box held delicately -->
+            <g id="velvetBox" transform="translate(546, 434)" style="cursor: pointer;">
+              <!-- Soft aura around ring box -->
+              <circle cx="0" cy="-6" r="34" fill="url(#ringSpark)" opacity="0.4" />
+              <!-- Lower box base -->
+              <rect x="-18" y="-2" width="36" height="19" rx="4" fill="url(#velvetGrad)" stroke="#a3516c" stroke-width="1" />
+              <!-- Inner cream cushion -->
+              <rect x="-13" y="-1" width="26" height="7" rx="2" fill="#f5e6d2" />
+              <!-- Sparkling Promise Ring rising out -->
+              <g id="boxRing">
+                <circle cx="0" cy="-6" r="20" fill="url(#ringSpark)" opacity="0.82" class="ring-halo-pulse" />
+                <ellipse cx="0" cy="-3" rx="8.5" ry="7.5" fill="none" stroke="#f5d08a" stroke-width="2.8" />
+                <polygon points="0,-16 4.5,-10.5 0,-7.5 -4.5,-10.5" fill="#ffffff" stroke="#d8ecff" stroke-width="0.6" />
+              </g>
+              <!-- Hinged velvet lid -->
+              <g id="boxLid">
+                <path d="M-18 -2 L-18 -14 Q0 -21 18 -14 L18 -2 Z" fill="url(#velvetGrad)" stroke="#b15e79" stroke-width="1" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- GIRL / SHUHU (right, standing gracefully, hand extended) -->
+        <g id="girlFigure">
+          <!-- Flowing hair behind shoulders -->
+          <path class="hair-sway" d="M674 334 C716 338 732 384 726 446 C722 478 708 500 688 504 C676 480 672 426 674 334 Z" fill="#1b1420" />
+          <!-- Elegant deep rose gown flowing to the deck -->
+          <path d="M648 398 C662 390 688 396 696 420 L718 614 C682 622 642 622 612 612 L636 458 C638 424 640 404 648 398 Z" fill="url(#girlDress)" />
+          <!-- Subtle warm rim light along dress front -->
+          <path d="M648 398 C638 432 634 504 614 610" fill="none" stroke="#f7c77c" stroke-width="1.4" opacity="0.32" />
+          <!-- Shoes peeking -->
+          <ellipse cx="640" cy="614" rx="14" ry="5" fill="#1e1017" />
+          <ellipse cx="672" cy="614" rx="14" ry="5" fill="#1e1017" />
+          <!-- Neck & head -->
+          <rect x="656" y="368" width="16" height="24" rx="7" fill="url(#skinWarm)" />
+          <circle cx="662" cy="348" r="26" fill="url(#skinWarm)" />
+          <!-- Soft blush -->
+          <ellipse cx="649" cy="356" rx="5.5" ry="3.2" fill="#e87a90" opacity="0.38" />
+          <!-- Nose & happy soft smile -->
+          <path d="M636 349 L632 353 L636 356" fill="none" stroke="#c88d6c" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M637 363 Q642 367 648 362" fill="none" stroke="#9f5856" stroke-width="1.5" stroke-linecap="round" />
+          <!-- Warm downward gaze -->
+          <path d="M640 344 Q644 347 648 344" fill="none" stroke="#231922" stroke-width="1.9" stroke-linecap="round" />
+          <!-- Hair crown & bangs -->
+          <path d="M640 330 C650 314 684 316 692 340 C694 356 686 376 672 374 C664 360 660 342 642 338 C638 336 638 332 640 330 Z" fill="#1a1220" />
+          <!-- Delicate gold earring -->
+          <circle cx="668" cy="358" r="2.6" fill="#f7c77c" />
+
+          <!-- Her extended arm & hand waiting for the promise ring -->
+          <path d="M652 426 Q604 446 566 456" fill="none" stroke="url(#skinWarm)" stroke-width="15" stroke-linecap="round" />
+          <!-- Sleeve cap -->
+          <path d="M658 416 C646 410 632 418 626 436 L642 442 C648 430 656 426 662 424 Z" fill="#6e2e49" />
+          <!-- Graceful extended hand & fingers -->
+          <g id="girlHand">
+            <ellipse cx="556" cy="458" rx="13" ry="7.5" fill="url(#skinWarm)" transform="rotate(-12 556 458)" />
+            <!-- Slender ring finger -->
+            <line x1="546" y1="459" x2="532" y2="462" stroke="#f0c19e" stroke-width="4.2" stroke-linecap="round" />
+            <!-- Glowing Promise Ring on her finger -->
+            <g id="wornRingGroup" transform="translate(539, 460.5)">
+              <circle cx="0" cy="0" r="22" fill="url(#ringSpark)" class="ring-halo-pulse" />
+              <ellipse cx="0" cy="0" rx="3.4" ry="4.4" fill="none" stroke="#f7d288" stroke-width="2.2" />
+              <polygon points="0,-7.5 3,-3.8 0,-1.2 -3,-3.8" fill="#ffffff" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Intro Overlay -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-kicker">A Moonlit Rooftop Café • Just Us Two</div>
+    <h1 class="intro-title">A Promise for Shuhu</h1>
+    <p class="intro-sub">
+      Warm fairy lights, two cups of coffee, a quiet night sky — and one tiny ring that carries my whole heart.
+    </p>
+    <button class="intro-btn" id="startBtn" type="button">
+      <span>Step Into Tonight</span>
+      <span>✦</span>
+    </button>
+  </div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span class="brand-text">For My Shuhu</span>
+    </div>
+    <button class="icon-btn" id="audioBtn" type="button" title="Toggle music" aria-label="Toggle music">
+      <span id="audioIcon">♪</span>
+    </button>
+  </header>
+
+  <!-- Dynamic Story Caption -->
+  <div class="story-caption" id="storyCaption">
+    <div class="story-kicker" id="storyKicker">Moment I</div>
+    <h2 class="story-title" id="storyTitle">Under these fairy lights…</h2>
+    <p class="story-sub" id="storySub">Every noisy day fades away when it's just you and me.</p>
+  </div>
+
+  <!-- Progress dots -->
+  <div class="step-dots" aria-hidden="true">
+    <span class="s-dot active" id="dot-0"></span>
+    <span class="s-dot" id="dot-1"></span>
+    <span class="s-dot" id="dot-2"></span>
+    <span class="s-dot" id="dot-3"></span>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <nav class="action-bar" aria-label="Promise controls">
+    <button class="act-btn primary" id="openBoxBtn" type="button">
+      <span>💝</span>
+      <span>Open the Ring Box</span>
+    </button>
+    <button class="act-btn primary hidden" id="putRingBtn" type="button">
+      <span>💍</span>
+      <span>Put the Ring On</span>
+    </button>
+    <button class="act-btn primary hidden" id="readPromiseBtn" type="button">
+      <span>✨</span>
+      <span>Read My Promise</span>
+    </button>
+    <button class="act-btn hidden" id="replayBtn" type="button">
+      <span>↻</span>
+      <span>Replay</span>
+    </button>
+  </nav>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="backdrop"></div>
+
+  <!-- Close-Up Promise Ring Card -->
+  <aside class="closeup-card" id="closeupCard" role="dialog" aria-modal="true" aria-labelledby="closeupKicker">
+    <svg class="closeup-ring-art" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="cuGlow" cx="50%" cy="46%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+          <stop offset="40%" stop-color="#f7c77c" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#f7c77c" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="bandGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff0c9" />
+          <stop offset="45%" stop-color="#f0bd65" />
+          <stop offset="100%" stop-color="#c68937" />
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="48" r="46" fill="url(#cuGlow)" class="ring-halo-pulse" />
+      <!-- Gold Ring Band -->
+      <ellipse cx="60" cy="70" rx="28" ry="26" fill="none" stroke="url(#bandGold)" stroke-width="7.5" />
+      <!-- Prongs -->
+      <line x1="51" y1="45" x2="54" y2="32" stroke="#f7d594" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="69" y1="45" x2="66" y2="32" stroke="#f7d594" stroke-width="2.4" stroke-linecap="round" />
+      <!-- Solitaire Diamond -->
+      <polygon points="60,20 74,32 60,46 46,32" fill="#f7fbff" stroke="#d5e8ff" stroke-width="1.2" />
+      <polygon points="60,20 67,32 60,46" fill="#e1f0ff" opacity="0.65" />
+      <polygon points="60,20 53,32 60,32" fill="#ffffff" opacity="0.95" />
+      <!-- Crisp Star Sparkle -->
+      <path d="M60 10 L62 18 L70 20 L62 22 L60 30 L58 22 L50 20 L58 18 Z" fill="#ffffff" />
+    </svg>
+
+    <div class="closeup-kicker" id="closeupKicker">My Promise to You</div>
+    <p class="closeup-quote">
+      “Ye sirf ek ring nahi hai, Shuhu. Ye mera vaada hai — har mushkil din mein tera haath thaamne ka, teri hansi bachane ka, aur tujhe hamesha sabse pehle rakhne ka.”
+    </p>
+    <div class="promise-pills">
+      <span class="promise-chip">Always patient</span>
+      <span class="promise-chip">Always loyal</span>
+      <span class="promise-chip">Always choosing you</span>
+    </div>
+    <div class="closeup-actions">
+      <button class="act-btn primary" id="yesBtn" type="button">
+        <span>❤️</span>
+        <span>Yes, Always</span>
+      </button>
+      <button class="act-btn" id="closeCardBtn" type="button">
+        <span>Keep Looking</span>
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // --- Soft Romantic Piano / Music Box Audio (Web Audio API) ---
+      class RomanticAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.timer = null;
+          this.idx = 0;
+          // Gentle dreamy chord arpeggio (F major -> C -> Dm -> Bb)
+          this.notes = [
+            349.23, 440.00, 523.25, 659.25,
+            261.63, 392.00, 523.25, 659.25,
+            293.66, 440.00, 587.33, 659.25,
+            233.08, 349.23, 440.00, 523.25
+          ];
+        }
+
+        ensure() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return true;
+        }
+
+        play(freq, vol = 0.036, dur = 2.6) {
+          if (!this.enabled || !this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const h = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const hg = this.ctx.createGain();
+          o.type = 'sine';
+          h.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now);
+          h.frequency.setValueAtTime(freq * 2, now);
+          hg.gain.setValueAtTime(0.11, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(g);
+          h.connect(hg);
+          hg.connect(g);
+          g.connect(this.ctx.destination);
+          o.start(now);
+          h.start(now);
+          o.stop(now + dur + 0.04);
+          h.stop(now + dur + 0.04);
+        }
+
+        chime(base = 659.25) {
+          if (!this.enabled || !this.ensure()) return;
+          this.play(base, 0.045, 2.0);
+          setTimeout(() => this.play(base * 1.25, 0.032, 1.8), 110);
+          setTimeout(() => this.play(base * 1.5, 0.028, 2.2), 220);
+        }
+
+        toggle(force) {
+          const next = typeof force === 'boolean' ? force : !this.enabled;
+          if (next && !this.ensure()) return false;
+          this.enabled = next;
+          if (next && !this.timer) {
+            this.timer = setInterval(() => {
+              this.play(this.notes[this.idx % this.notes.length], 0.028, 2.8);
+              this.idx++;
+            }, 640);
+          } else if (!next && this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+          return next;
+        }
+      }
+
+      const audio = new RomanticAudio();
+
+      // --- Ambient Canvas: Twinkling Stars, Golden Bokeh, Rose Petals & Sparkle Bursts ---
+      const canvas = document.getElementById('ambientCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      let stars = [];
+      let petals = [];
+      let bursts = [];
+      let hearts = [];
+      let time = 0;
+      let last = performance.now();
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        stars = [];
+        const sCount = Math.min(130, Math.floor((W * H) / 7000));
+        for (let i = 0; i < sCount; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * (H * 0.56),
+            r: Math.random() * 1.3 + 0.35,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.4 + 0.5
+          });
+        }
+      }
+
+      function seedPetals() {
+        petals = [];
+        const count = W < 600 ? 14 : 24;
+        for (let i = 0; i < count; i++) {
+          petals.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: 10 + Math.random() * 18,
+            vy: 14 + Math.random() * 20,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 1.4,
+            size: 3.5 + Math.random() * 4,
+            alpha: 0.25 + Math.random() * 0.45,
+            color: i % 3 === 0 ? '#f7c77c' : '#f3a6b5'
+          });
+        }
+      }
+
+      function spawnSparkleBurst(cx, cy, count = 34, color = '#ffe5a3') {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 35 + Math.random() * 140;
+          bursts.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            life: 1,
+            decay: 0.55 + Math.random() * 0.65,
+            r: 1.5 + Math.random() * 2.8,
+            color: i % 3 === 0 ? '#ffffff' : color
+          });
+        }
+      }
+
+      function spawnHeartShower(count = 28) {
+        for (let i = 0; i < count; i++) {
+          hearts.push({
+            x: W * (0.15 + Math.random() * 0.7),
+            y: H * (0.58 + Math.random() * 0.35),
+            vx: (Math.random() - 0.5) * 28,
+            vy: -(48 + Math.random() * 68),
+            size: 8 + Math.random() * 12,
+            life: 1,
+            decay: 0.24 + Math.random() * 0.22,
+            color: i % 2 === 0 ? '#f3a6b5' : '#f7c77c'
+          });
+        }
+      }
+
+      function drawHeart(x, y, size, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size / 20, size / 20);
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.bezierCurveTo(-12, -4, -18, -14, -9, -18);
+        ctx.bezierCurveTo(-3, -20, 0, -14, 0, -11);
+        ctx.bezierCurveTo(0, -14, 3, -20, 9, -18);
+        ctx.bezierCurveTo(18, -14, 12, -4, 0, 6);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        time += dt;
+        ctx.clearRect(0, 0, W, H);
+
+        // Stars
+        for (const s of stars) {
+          const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = '#fff5e0';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Soft drifting rose petals & gold dust
+        for (const p of petals) {
+          p.x += (p.vx + Math.sin(time + p.rot) * 10) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          if (p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
+          if (p.x > W + 12) p.x = -12;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Sparkle bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += 40 * dt;
+          b.vx *= 0.98;
+          b.life -= b.decay * dt;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, b.life);
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Celebration hearts
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.x += (h.vx + Math.sin(time * 2 + i) * 14) * dt;
+          h.y += h.vy * dt;
+          h.life -= h.decay * dt;
+          if (h.life <= 0) { hearts.splice(i, 1); continue; }
+          drawHeart(h.x, h.y, h.size, h.color, h.life);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // --- Story State Machine ---
+      const introOverlay = document.getElementById('introOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const audioBtn = document.getElementById('audioBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      const sceneStage = document.getElementById('sceneStage');
+      const coupleGroup = document.getElementById('coupleGroup');
+      const velvetBox = document.getElementById('velvetBox');
+      const storyKicker = document.getElementById('storyKicker');
+      const storyTitle = document.getElementById('storyTitle');
+      const storySub = document.getElementById('storySub');
+      const openBoxBtn = document.getElementById('openBoxBtn');
+      const putRingBtn = document.getElementById('putRingBtn');
+      const readPromiseBtn = document.getElementById('readPromiseBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const backdrop = document.getElementById('backdrop');
+      const closeupCard = document.getElementById('closeupCard');
+      const yesBtn = document.getElementById('yesBtn');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+      const dots = [
+        document.getElementById('dot-0'),
+        document.getElementById('dot-1'),
+        document.getElementById('dot-2'),
+        document.getElementById('dot-3')
+      ];
+
+      let step = 0;
+
+      function setDots(n) {
+        dots.forEach((d, idx) => d.classList.toggle('active', idx === n));
+      }
+
+      function setCaption(kicker, title, sub) {
+        storyKicker.textContent = kicker;
+        storyTitle.textContent = title;
+        storySub.textContent = sub;
+      }
+
+      function ringScreenPoint() {
+        const el = document.getElementById('wornRingGroup');
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2 || W * 0.5,
+          y: rect.top + rect.height / 2 || H * 0.58
+        };
+      }
+
+      function goStep(n) {
+        step = n;
+        setDots(Math.min(3, n));
+        if (n === 0) {
+          coupleGroup.classList.remove('box-open', 'ring-slip', 'ring-worn');
+          sceneStage.classList.remove('zoom-ring', 'zoom-celebrate');
+          closeupCard.classList.remove('open');
+          backdrop.classList.remove('open');
+          openBoxBtn.classList.remove('hidden');
+          putRingBtn.classList.add('hidden');
+          readPromiseBtn.classList.add('hidden');
+          replayBtn.classList.add('hidden');
+          setCaption(
+            'Moment I',
+            'Under these fairy lights…',
+            'A quiet rooftop café, a warm night, and a question from the heart.'
+          );
+        } else if (n === 1) {
+          coupleGroup.classList.add('box-open');
+          sceneStage.classList.add('zoom-ring');
+          openBoxBtn.classList.add('hidden');
+          putRingBtn.classList.remove('hidden');
+          audio.chime(659.25);
+          const pt = ringScreenPoint();
+          spawnSparkleBurst(pt.x, pt.y - 16, 26, '#ffe5a3');
+          setCaption(
+            'Moment II',
+            'One little velvet box…',
+            'Inside isn’t just gold and light — it’s every promise I want to keep for you.'
+          );
+        } else if (n === 2) {
+          coupleGroup.classList.add('ring-slip');
+          putRingBtn.classList.add('hidden');
+          audio.chime(783.99);
+          setCaption(
+            'Moment III',
+            'Hold my hand, Shuhu…',
+            'Let me slip this promise right where it belongs.'
+          );
+          setTimeout(() => {
+            coupleGroup.classList.add('ring-worn');
+            const pt = ringScreenPoint();
+            spawnSparkleBurst(pt.x, pt.y, 48, '#fff0b8');
+            spawnHeartShower(12);
+            audio.chime(1046.5);
+            readPromiseBtn.classList.remove('hidden');
+            replayBtn.classList.remove('hidden');
+            setCaption(
+              'Moment IV',
+              'Right where it belongs 💍',
+              'From this night forward — my heart, my patience, and my hand are yours.'
+            );
+            setDots(3);
+          }, 1150);
+        } else if (n === 3) {
+          backdrop.classList.add('open');
+          closeupCard.classList.add('open');
+          audio.chime(880);
+        }
+      }
+
+      function startExperience() {
+        introOverlay.classList.add('hidden');
+        audio.toggle(true);
+        audioIcon.textContent = '♪';
+        goStep(0);
+      }
+
+      introOverlay.addEventListener('click', startExperience);
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startExperience();
+      });
+
+      audioBtn.addEventListener('click', () => {
+        const on = audio.toggle();
+        audioIcon.textContent = on ? '♪' : '🔇';
+      });
+
+      openBoxBtn.addEventListener('click', () => goStep(1));
+      velvetBox.addEventListener('click', () => {
+        if (step === 0) goStep(1);
+        else if (step === 1) goStep(2);
+      });
+      putRingBtn.addEventListener('click', () => goStep(2));
+      readPromiseBtn.addEventListener('click', () => goStep(3));
+      replayBtn.addEventListener('click', () => goStep(0));
+
+      closeCardBtn.addEventListener('click', () => {
+        closeupCard.classList.remove('open');
+        backdrop.classList.remove('open');
+      });
+      backdrop.addEventListener('click', () => {
+        closeupCard.classList.remove('open');
+        backdrop.classList.remove('open');
+      });
+
+      yesBtn.addEventListener('click', () => {
+        closeupCard.classList.remove('open');
+        backdrop.classList.remove('open');
+        sceneStage.classList.remove('zoom-ring');
+        sceneStage.classList.add('zoom-celebrate');
+        audio.chime(587.33);
+        setTimeout(() => audio.chime(880), 180);
+        setTimeout(() => audio.chime(1174.66), 360);
+        spawnSparkleBurst(W * 0.5, H * 0.42, 65, '#ffe8b0');
+        spawnHeartShower(36);
+        setCaption(
+          'Forever Starts Tonight',
+          'She said Yes, Always ❤️',
+          'Every coffee date, every late night, every tomorrow — thank you for being mine, Shuhu.'
+        );
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      seedPetals();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
