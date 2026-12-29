@@ -805,10 +805,6 @@
       <span>🏮</span>
       <span>Release <span class="hide-xs">Lantern</span></span>
     </button>
-    <button class="dock-btn" id="wishBtn" type="button">
-      <span>✍️</span>
-      <span>Write <span class="hide-xs">a Wish</span></span>
-    </button>
     <button class="dock-btn" id="finaleBtn" type="button">
       <span>✨</span>
       <span>Light the Sky</span>
@@ -827,42 +823,16 @@
     <button class="card-close" id="cardCloseBtn" type="button">Let it float</button>
   </aside>
 
-  <!-- Write a Wish Modal -->
-  <aside class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishHeading">
-    <h2 id="wishHeading">Make a Wish, Shuhu</h2>
-    <p class="wish-sub">Your lantern will drift into the sky and stay saved here for you.</p>
-    <textarea
-      class="wish-textarea"
-      id="wishInput"
-      maxlength="220"
-      placeholder="Write a wish, a memory, or anything your heart wants to hold..."
-    ></textarea>
-    <div class="color-row">
-      <span class="color-label">Lantern glow</span>
-      <div class="swatches" id="swatchGroup">
-        <button class="swatch active" type="button" data-color="#f7c97e" style="background:#f7c97e;color:#f7c97e" aria-label="Amber Gold"></button>
-        <button class="swatch" type="button" data-color="#f6a6b8" style="background:#f6a6b8;color:#f6a6b8" aria-label="Rose Blush"></button>
-        <button class="swatch" type="button" data-color="#d8e6ff" style="background:#d8e6ff;color:#d8e6ff" aria-label="Moonlight Pearl"></button>
-        <button class="swatch" type="button" data-color="#d4b5ff" style="background:#d4b5ff;color:#d4b5ff" aria-label="Lavender Dusk"></button>
-      </div>
-    </div>
-    <div class="wish-actions">
-      <button class="btn-ghost" id="wishCancelBtn" type="button">Cancel</button>
-      <button class="btn-launch" id="wishLaunchBtn" type="button">Send to the Sky ✦</button>
-    </div>
-  </aside>
-
-  <!-- Saved Notes & Wishes Drawer -->
+  <!-- Saved Notes Drawer -->
   <aside class="drawer" id="drawer" aria-label="Sky journal">
     <div class="drawer-header">
       <h3>Your Night Sky</h3>
       <button class="icon-btn" id="drawerCloseBtn" type="button" aria-label="Close journal">✕</button>
     </div>
-    <p class="drawer-sub">Every note you've released and every wish you've whispered into the sky.</p>
+    <p class="drawer-sub">Every note you've released into the sky.</p>
     <div class="drawer-list" id="drawerList"></div>
     <div class="drawer-footer">
       <span id="drawerSummary">0 lanterns released</span>
-      <button class="clear-link" id="clearWishesBtn" type="button">Clear my wishes</button>
     </div>
   </aside>
 
@@ -1699,14 +1669,12 @@
       const audioBtn = document.getElementById('audioBtn');
       const audioIcon = document.getElementById('audioIcon');
       const releaseBtn = document.getElementById('releaseBtn');
-      const wishBtn = document.getElementById('wishBtn');
       const finaleBtn = document.getElementById('finaleBtn');
       const drawerBtn = document.getElementById('drawerBtn');
       const drawer = document.getElementById('drawer');
       const drawerCloseBtn = document.getElementById('drawerCloseBtn');
       const drawerList = document.getElementById('drawerList');
       const drawerSummary = document.getElementById('drawerSummary');
-      const clearWishesBtn = document.getElementById('clearWishesBtn');
       const lanternCount = document.getElementById('lanternCount');
       const backdrop = document.getElementById('backdrop');
       const messageCard = document.getElementById('messageCard');
@@ -1715,11 +1683,6 @@
       const cardText = document.getElementById('cardText');
       const cardSign = document.getElementById('cardSign');
       const cardCloseBtn = document.getElementById('cardCloseBtn');
-      const wishModal = document.getElementById('wishModal');
-      const wishInput = document.getElementById('wishInput');
-      const wishCancelBtn = document.getElementById('wishCancelBtn');
-      const wishLaunchBtn = document.getElementById('wishLaunchBtn');
-      const swatchGroup = document.getElementById('swatchGroup');
       const toastEl = document.getElementById('toast');
       const hintPill = document.getElementById('hintPill');
 
@@ -1766,7 +1729,6 @@
 
       function closeAllOverlays() {
         messageCard.classList.remove('open');
-        wishModal.classList.remove('open');
         drawer.classList.remove('open');
         backdrop.classList.remove('open');
       }
@@ -1851,42 +1813,6 @@
         hintPill.classList.add('faded');
       });
 
-      wishBtn.addEventListener('click', () => {
-        if (!started) beginExperience();
-        closeAllOverlays();
-        backdrop.classList.add('open');
-        wishModal.classList.add('open');
-        setTimeout(() => wishInput.focus(), 120);
-      });
-
-      wishCancelBtn.addEventListener('click', closeAllOverlays);
-
-      swatchGroup.addEventListener('click', (e) => {
-        const btn = e.target.closest('.swatch');
-        if (!btn) return;
-        swatchGroup.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
-        btn.classList.add('active');
-        selectedColor = btn.dataset.color || '#f7c97e';
-      });
-
-      wishLaunchBtn.addEventListener('click', () => {
-        const val = wishInput.value.trim();
-        if (!val) {
-          wishInput.focus();
-          showToast('Write a little wish first');
-          return;
-        }
-        wishInput.value = '';
-        closeAllOverlays();
-        releaseUserWish(val, selectedColor);
-      });
-
-      wishInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-          wishLaunchBtn.click();
-        }
-      });
-
       finaleBtn.addEventListener('click', () => {
         if (!started) beginExperience();
         triggerFinale();
@@ -1902,15 +1828,6 @@
       drawerCloseBtn.addEventListener('click', closeAllOverlays);
       cardCloseBtn.addEventListener('click', closeAllOverlays);
       backdrop.addEventListener('click', closeAllOverlays);
-
-      clearWishesBtn.addEventListener('click', () => {
-        if (savedWishes.length === 0) return;
-        savedWishes = [];
-        persistWishes();
-        updateCountUI();
-        renderDrawer();
-        showToast('Saved wishes cleared');
-      });
 
       // Canvas interactions: tap lantern to read, tap water for ripple, tap sky to release
       canvas.addEventListener('pointermove', (e) => {
