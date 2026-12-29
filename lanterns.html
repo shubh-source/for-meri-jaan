@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lanterns for Shuhu ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --gold: #f7c97e;
+      --gold-soft: #fde8be;
+      --rose: #f6a6b8;
+      --pearl: #e9efff;
+      --glass: rgba(10, 15, 32, 0.56);
+      --glass-strong: rgba(11, 16, 35, 0.82);
+      --border: rgba(247, 201, 126, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text: rgba(255, 248, 236, 0.96);
+      --text-muted: rgba(235, 224, 208, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Subtle poetic vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 44%,
+        transparent 48%,
+        rgba(3, 5, 14, 0.42) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Intro overlay */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(20, 25, 52, 0.58),
+        rgba(4, 7, 18, 0.92)
+      );
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 1.1s ease, visibility 1.1s ease;
+      cursor: pointer;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.88;
+      margin-bottom: 16px;
+    }
+
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.8rem, 8vw, 4.8rem);
+      font-weight: 600;
+      color: #fff3dd;
+      text-shadow: 0 0 36px rgba(247, 201, 126, 0.38);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .intro-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.15rem, 3.2vw, 1.48rem);
+      color: rgba(245, 232, 214, 0.82);
+      max-width: 460px;
+      line-height: 1.5;
+      margin-bottom: 34px;
+    }
+
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 201, 126, 0.48);
+      background: linear-gradient(
+        135deg,
+        rgba(247, 201, 126, 0.22),
+        rgba(246, 166, 184, 0.14)
+      );
+      color: #fff4df;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(247, 201, 126, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    .intro-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(247, 201, 126, 0.34);
+      background: linear-gradient(
+        135deg,
+        rgba(247, 201, 126, 0.32),
+        rgba(246, 166, 184, 0.22)
+      );
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(247, 201, 126, 0.18); }
+      50% { box-shadow: 0 0 42px rgba(247, 201, 126, 0.36); }
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .brand-pill,
+    .icon-btn {
+      pointer-events: auto;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      border-color: var(--border);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      animation: twinkleDot 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkleDot {
+      0%, 100% { opacity: 0.7; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .brand-script {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.08rem;
+      color: var(--gold-soft);
+      letter-spacing: 0.01em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border);
+      background: rgba(20, 27, 54, 0.74);
+    }
+
+    .icon-btn .count-badge {
+      font-size: 0.74rem;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Finale sky whisper */
+    .sky-whisper {
+      position: fixed;
+      top: 17%;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      width: min(90vw, 680px);
+      opacity: 0;
+      transition: opacity 1.8s ease, transform 1.8s ease;
+    }
+
+    .sky-whisper.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .sky-whisper h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 5.4vw, 3.4rem);
+      font-weight: 600;
+      color: #fff2d6;
+      text-shadow: 0 0 32px rgba(247, 201, 126, 0.52), 0 2px 14px rgba(0, 0, 0, 0.55);
+      line-height: 1.15;
+    }
+
+    .sky-whisper p {
+      margin-top: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.7vw, 1.32rem);
+      color: rgba(255, 240, 218, 0.88);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Hint line above bottom bar */
+    .hint-pill {
+      position: fixed;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 68px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      pointer-events: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: rgba(255, 240, 218, 0.68);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    .hint-pill.faded {
+      opacity: 0;
+    }
+
+    /* Bottom Action Dock */
+    .dock {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.42);
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .dock-btn.primary {
+      background: linear-gradient(135deg, rgba(247, 201, 126, 0.3), rgba(246, 166, 184, 0.2));
+      border-color: rgba(247, 201, 126, 0.45);
+      color: #fff6e6;
+      box-shadow: 0 0 22px rgba(247, 201, 126, 0.16);
+    }
+
+    .dock-btn.primary:hover {
+      box-shadow: 0 0 30px rgba(247, 201, 126, 0.32);
+      background: linear-gradient(135deg, rgba(247, 201, 126, 0.4), rgba(246, 166, 184, 0.28));
+    }
+
+    /* Message Card Modal (when tapping a lantern) */
+    .message-card {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -46%) scale(0.95);
+      z-index: 30;
+      width: min(90vw, 420px);
+      padding: 28px 26px 24px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(247, 201, 126, 0.32);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58), 0 0 40px rgba(247, 201, 126, 0.12);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .message-card.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .card-glow {
+      width: 44px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px 14px 10px 10px;
+      position: relative;
+      box-shadow: 0 0 28px var(--card-accent, #f7c97e);
+      background: radial-gradient(
+        circle at 50% 68%,
+        #fff7df 0%,
+        var(--card-accent, #f7c97e) 58%,
+        rgba(179, 98, 38, 0.9) 100%
+      );
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .card-glow::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(66, 36, 16, 0.9);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .card-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .card-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.28rem, 3.6vw, 1.56rem);
+      line-height: 1.5;
+      color: #fff6e8;
+      margin-bottom: 14px;
+    }
+
+    .card-sign {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.24rem;
+      color: var(--gold-soft);
+      opacity: 0.92;
+      margin-bottom: 18px;
+    }
+
+    .card-close {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border);
+    }
+
+    /* Backdrop for modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(3, 5, 14, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Write a Wish modal */
+    .wish-modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -46%) scale(0.96);
+      z-index: 32;
+      width: min(92vw, 430px);
+      padding: 26px 24px 22px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(247, 201, 126, 0.32);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wish-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .wish-modal h2 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--gold-soft);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .wish-modal .wish-sub {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .wish-textarea {
+      width: 100%;
+      min-height: 98px;
+      resize: none;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 8, 20, 0.55);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.18rem;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .wish-textarea:focus {
+      border-color: rgba(247, 201, 126, 0.58);
+    }
+
+    .wish-textarea::placeholder {
+      color: rgba(220, 210, 198, 0.42);
+      font-style: italic;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .color-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.15);
+      box-shadow: 0 0 16px currentColor;
+    }
+
+    .wish-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-ghost {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-launch {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 201, 126, 0.55);
+      background: linear-gradient(135deg, rgba(247, 201, 126, 0.34), rgba(246, 166, 184, 0.24));
+      color: #fff6e6;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(247, 201, 126, 0.2);
+    }
+
+    /* Drawer for all collected notes & wishes */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(92vw, 370px);
+      z-index: 34;
+      background: rgba(8, 12, 28, 0.92);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .drawer-header h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.75rem;
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .drawer-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .drawer-item {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+
+    .drawer-item.mine {
+      border-color: rgba(246, 166, 184, 0.32);
+      background: rgba(246, 166, 184, 0.06);
+    }
+
+    .drawer-item-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .drawer-item.mine .drawer-item-tag {
+      color: var(--rose);
+    }
+
+    .drawer-item p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    .drawer-footer {
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .clear-link {
+      background: none;
+      border: none;
+      color: rgba(246, 166, 184, 0.8);
+      font-size: 0.74rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      z-index: 36;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(14, 19, 40, 0.86);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 540px) {
+      .dock-btn {
+        padding: 9px 13px;
+        font-size: 0.76rem;
+      }
+      .dock-btn .hide-xs {
+        display: none;
+      }
+      .brand-pill {
+        padding: 7px 12px;
+      }
+      .hint-pill {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="skyCanvas" aria-label="Interactive sky lanterns over a moonlit lake"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Intro Overlay -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-kicker">A quiet sky, just for you</div>
+    <h1 class="intro-title">Lanterns for Shuhu</h1>
+    <p class="intro-sub">
+      Every glowing lantern carries a little truth I never want you to forget.
+      Tap anywhere to step into the night.
+    </p>
+    <button class="intro-btn" id="startBtn" type="button">
+      <span>Light the First Lantern</span>
+      <span>✦</span>
+    </button>
+  </div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span class="brand-script">For Shuhu</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="audioBtn" type="button" title="Toggle music box" aria-label="Toggle music box">
+        <span id="audioIcon">♪</span>
+      </button>
+      <button class="icon-btn" id="drawerBtn" type="button" title="Read all lanterns" aria-label="Read all lanterns">
+        <span>📜</span>
+        <span class="count-badge" id="lanternCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Grand Finale Sky Whisper -->
+  <div class="sky-whisper" id="skyWhisper" aria-live="polite">
+    <h1>Every wish of mine starts with you</h1>
+    <p>Happy days, quiet nights, and every new year ahead — always yours, Shuhu.</p>
+  </div>
+
+  <!-- Subtle Hint -->
+  <div class="hint-pill" id="hintPill">Tap any lantern to read its note • Tap the water for ripples</div>
+
+  <!-- Bottom Action Dock -->
+  <nav class="dock" aria-label="Lantern controls">
+    <button class="dock-btn primary" id="releaseBtn" type="button">
+      <span>🏮</span>
+      <span>Release <span class="hide-xs">Lantern</span></span>
+    </button>
+    <button class="dock-btn" id="wishBtn" type="button">
+      <span>✍️</span>
+      <span>Write <span class="hide-xs">a Wish</span></span>
+    </button>
+    <button class="dock-btn" id="finaleBtn" type="button">
+      <span>✨</span>
+      <span>Light the Sky</span>
+    </button>
+  </nav>
+
+  <!-- Backdrop -->
+  <div class="modal-backdrop" id="backdrop"></div>
+
+  <!-- Lantern Message Card -->
+  <aside class="message-card" id="messageCard" role="dialog" aria-modal="true" aria-labelledby="cardLabel">
+    <div class="card-glow" id="cardGlow"></div>
+    <div class="card-label" id="cardLabel">A Quiet Promise</div>
+    <p class="card-text" id="cardText"></p>
+    <div class="card-sign" id="cardSign">— Always yours</div>
+    <button class="card-close" id="cardCloseBtn" type="button">Let it float</button>
+  </aside>
+
+  <!-- Write a Wish Modal -->
+  <aside class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishHeading">
+    <h2 id="wishHeading">Make a Wish, Shuhu</h2>
+    <p class="wish-sub">Your lantern will drift into the sky and stay saved here for you.</p>
+    <textarea
+      class="wish-textarea"
+      id="wishInput"
+      maxlength="220"
+      placeholder="Write a wish, a memory, or anything your heart wants to hold..."
+    ></textarea>
+    <div class="color-row">
+      <span class="color-label">Lantern glow</span>
+      <div class="swatches" id="swatchGroup">
+        <button class="swatch active" type="button" data-color="#f7c97e" style="background:#f7c97e;color:#f7c97e" aria-label="Amber Gold"></button>
+        <button class="swatch" type="button" data-color="#f6a6b8" style="background:#f6a6b8;color:#f6a6b8" aria-label="Rose Blush"></button>
+        <button class="swatch" type="button" data-color="#d8e6ff" style="background:#d8e6ff;color:#d8e6ff" aria-label="Moonlight Pearl"></button>
+        <button class="swatch" type="button" data-color="#d4b5ff" style="background:#d4b5ff;color:#d4b5ff" aria-label="Lavender Dusk"></button>
+      </div>
+    </div>
+    <div class="wish-actions">
+      <button class="btn-ghost" id="wishCancelBtn" type="button">Cancel</button>
+      <button class="btn-launch" id="wishLaunchBtn" type="button">Send to the Sky ✦</button>
+    </div>
+  </aside>
+
+  <!-- Saved Notes & Wishes Drawer -->
+  <aside class="drawer" id="drawer" aria-label="Sky journal">
+    <div class="drawer-header">
+      <h3>Your Night Sky</h3>
+      <button class="icon-btn" id="drawerCloseBtn" type="button" aria-label="Close journal">✕</button>
+    </div>
+    <p class="drawer-sub">Every note you've released and every wish you've whispered into the sky.</p>
+    <div class="drawer-list" id="drawerList"></div>
+    <div class="drawer-footer">
+      <span id="drawerSummary">0 lanterns released</span>
+      <button class="clear-link" id="clearWishesBtn" type="button">Clear my wishes</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'shuhu_lantern_wishes_v1';
+
+      // Heartfelt notes crafted specifically for Shuhu
+      const PRESET_NOTES = [
+        {
+          label: 'For Your Smile',
+          text: 'Your smile is still my favorite view in the entire world — softer than moonlight, brighter than a thousand lanterns.',
+          sign: '— Always admiring you',
+          color: '#f7c97e'
+        },
+        {
+          label: 'A Quiet Promise',
+          text: 'I promise to listen with patience, hold you with gentleness, and never let pride stand louder than your peace.',
+          sign: '— Yours, always',
+          color: '#f6a6b8'
+        },
+        {
+          label: 'My Favorite Place',
+          text: 'Home isn’t a city or a room. It’s wherever you’re laughing, talking softly, or leaning against me without a word.',
+          sign: '— My whole heart',
+          color: '#f7c97e'
+        },
+        {
+          label: 'Even on Hard Days',
+          text: 'Even when we stumble or miss the right words, my heart never wavers about you. I’d still choose you every single time.',
+          sign: '— Only yours',
+          color: '#d4b5ff'
+        },
+        {
+          label: 'Every Little Thing',
+          text: 'I love the small things you probably don’t even notice — the way you care deeply, your stubborn sweetness, and the warmth you bring into my life.',
+          sign: '— Forever grateful',
+          color: '#f6a6b8'
+        },
+        {
+          label: 'Protecting Your Peace',
+          text: 'You deserve softness, reassurance, and someone who makes the world feel lighter. I want to be that calm place for you.',
+          sign: '— Learning & growing for you',
+          color: '#d8e6ff'
+        },
+        {
+          label: 'Under Every Sky',
+          text: 'Whenever the night feels too loud or too long, look up and remember: somewhere under the very same sky, someone is wishing only good things for you.',
+          sign: '— Right here with you',
+          color: '#f7c97e'
+        },
+        {
+          label: 'My Princess',
+          text: 'Never forget how deeply you are cherished, Shuhu. Not just on the easy days, not just on special dates — every ordinary day too.',
+          sign: '— Always & endlessly',
+          color: '#f6a6b8'
+        },
+        {
+          label: 'For What’s Ahead',
+          text: 'If I could send a lantern into every year we haven’t lived yet, each one would carry the same wish: more laughter, more calm, more us.',
+          sign: '— Counting every moment',
+          color: '#d8e6ff'
+        },
+        {
+          label: 'No Excuses',
+          text: 'When you’re hurting, I never want to defend myself more than I comfort you. Your heart comes first, always.',
+          sign: '— With all my honesty',
+          color: '#d4b5ff'
+        },
+        {
+          label: 'One Simple Truth',
+          text: 'Meeting you turned ordinary days into memories I want to keep forever. Thank you for being my Shuhu.',
+          sign: '— Yours completely',
+          color: '#f7c97e'
+        },
+        {
+          label: 'Until the Stars Fade',
+          text: 'So many lanterns could rise tonight, and not a single one would outshine how lucky I feel to love you.',
+          sign: '— Always your idiot ❤️',
+          color: '#f6a6b8'
+        }
+      ];
+
+      // --- Canvas & Sizing ---
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      let HORIZON = 0;
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        HORIZON = H * 0.67;
+        initStars();
+        initReeds();
+      }
+
+      // --- Audio: Delicate Web Audio Music Box ---
+      class MusicBox {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.timer = null;
+          this.step = 0;
+          // Gentle pentatonic lullaby in D major
+          this.melody = [
+            587.33, 0, 739.99, 880.00, 1174.66, 0, 987.77, 880.00,
+            659.25, 0, 739.99, 587.33, 493.88, 0, 587.33, 0,
+            587.33, 659.25, 739.99, 880.00, 1108.73, 0, 987.77, 739.99,
+            659.25, 0, 587.33, 493.88, 440.00, 0, 0, 0
+          ];
+        }
+
+        ensure() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        }
+
+        playNote(freq, vol = 0.045, duration = 2.4) {
+          if (!this.enabled || !this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const over = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          over.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          over.frequency.setValueAtTime(freq * 2, now);
+
+          const overGain = this.ctx.createGain();
+          overGain.gain.setValueAtTime(0.14, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          over.connect(overGain);
+          overGain.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          over.start(now);
+          osc.stop(now + duration + 0.05);
+          over.stop(now + duration + 0.05);
+        }
+
+        chime(pitch = 880) {
+          if (!this.enabled || !this.ensure()) return;
+          this.playNote(pitch, 0.042, 1.8);
+          setTimeout(() => this.playNote(pitch * 1.25, 0.025, 1.5), 90);
+        }
+
+        toggle(forceState) {
+          const next = typeof forceState === 'boolean' ? forceState : !this.enabled;
+          if (next && !this.ensure()) return false;
+          this.enabled = next;
+          if (this.enabled) {
+            if (!this.timer) {
+              this.timer = setInterval(() => {
+                const freq = this.melody[this.step % this.melody.length];
+                if (freq) this.playNote(freq, 0.032, 2.6);
+                this.step++;
+              }, 680);
+            }
+          } else if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+          return this.enabled;
+        }
+      }
+
+      const audio = new MusicBox();
+
+      // --- Scene Entities ---
+      let stars = [];
+      let shootingStars = [];
+      let fireflies = [];
+      let reeds = [];
+      let ripples = [];
+      let lanterns = [];
+      let sparkles = [];
+      let pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+      let presetIndex = 0;
+      let started = false;
+      let finaleActive = false;
+      let savedWishes = [];
+      let releasedNotes = [];
+      let selectedColor = '#f7c97e';
+      let lastTime = performance.now();
+      let time = 0;
+
+      function loadWishes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) savedWishes = parsed.slice(0, 60);
+        } catch {
+          savedWishes = [];
+        }
+      }
+
+      function persistWishes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedWishes));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function initStars() {
+        const count = Math.min(220, Math.floor((W * H) / 4800));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * (HORIZON * 0.92),
+            r: Math.random() * 1.45 + 0.3,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.4 + 0.5,
+            hue: Math.random() < 0.2 ? '#ffe9c7' : Math.random() < 0.35 ? '#d8e7ff' : '#ffffff'
+          });
+        }
+      }
+
+      function initFireflies() {
+        fireflies = [];
+        const count = Math.min(28, Math.max(14, Math.floor(W / 55)));
+        for (let i = 0; i < count; i++) {
+          fireflies.push({
+            x: Math.random() * W,
+            y: HORIZON - 16 + Math.random() * 44,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.5) * 6,
+            phase: Math.random() * Math.PI * 2,
+            size: Math.random() * 1.9 + 1.1
+          });
+        }
+      }
+
+      function initReeds() {
+        reeds = [];
+        const clusters = 4;
+        for (let c = 0; c < clusters; c++) {
+          const baseX = c < 2 ? W * (0.03 + c * 0.08) : W * (0.87 + (c - 2) * 0.08);
+          for (let i = 0; i < 9; i++) {
+            reeds.push({
+              x: baseX + (Math.random() - 0.5) * 70,
+              h: 28 + Math.random() * 48,
+              lean: (Math.random() - 0.5) * 0.25,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      function spawnRipple(x, y, maxR = 70, alpha = 0.55) {
+        ripples.push({ x, y, r: 4, maxR, alpha });
+      }
+
+      function spawnSparkles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 18 + Math.random() * 52;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            life: 1,
+            decay: 0.7 + Math.random() * 0.8,
+            size: Math.random() * 2.2 + 1,
+            color
+          });
+        }
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function createLantern(opts = {}) {
+        const startX = opts.x ?? W * (0.14 + Math.random() * 0.72);
+        const startY = opts.y ?? HORIZON - 8 + (Math.random() * 14 - 7);
+        const scale = opts.scale ?? (0.85 + Math.random() * 0.42);
+        const color = opts.color || '#f7c97e';
+        const lantern = {
+          id: Math.random().toString(36).slice(2, 9),
+          x: startX,
+          y: startY,
+          baseX: startX,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -(opts.speed ?? (22 + Math.random() * 16)),
+          swayAmp: 12 + Math.random() * 18,
+          swayFreq: 0.42 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          scale,
+          alpha: 0,
+          targetAlpha: 1,
+          color,
+          rgb: hexToRgb(color),
+          label: opts.label || 'A Quiet Note',
+          text: opts.text || '',
+          sign: opts.sign || '— Always yours',
+          isUserWish: !!opts.isUserWish,
+          isAmbient: !!opts.isAmbient,
+          opened: false,
+          birth: time
+        };
+        lanterns.push(lantern);
+        spawnRipple(startX, Math.max(HORIZON + 8, startY + 26), 54 * scale, 0.38);
+        return lantern;
+      }
+
+      function releasePresetLantern(customX) {
+        const note = PRESET_NOTES[presetIndex % PRESET_NOTES.length];
+        presetIndex++;
+        const l = createLantern({
+          x: customX,
+          color: note.color,
+          label: note.label,
+          text: note.text,
+          sign: note.sign,
+          scale: 1.0 + Math.random() * 0.24,
+          speed: 20 + Math.random() * 10
+        });
+        releasedNotes.unshift({
+          label: note.label,
+          text: note.text,
+          sign: note.sign,
+          isUserWish: false
+        });
+        updateCountUI();
+        spawnSparkles(l.x, l.y, note.color, 12);
+        audio.chime(660 + Math.random() * 240);
+        return l;
+      }
+
+      function releaseUserWish(text, color) {
+        const wish = {
+          label: 'Your Wish',
+          text,
+          sign: '— Shuhu’s sky wish ✦',
+          color,
+          isUserWish: true,
+          createdAt: Date.now()
+        };
+        savedWishes.unshift(wish);
+        persistWishes();
+        const l = createLantern({
+          x: W * (0.42 + Math.random() * 0.16),
+          color,
+          label: wish.label,
+          text: wish.text,
+          sign: wish.sign,
+          scale: 1.24,
+          speed: 19,
+          isUserWish: true
+        });
+        updateCountUI();
+        spawnSparkles(l.x, l.y, color, 20);
+        audio.chime(987.77);
+        showToast('Your wish lantern is rising ✨');
+        return l;
+      }
+
+      function triggerFinale() {
+        finaleActive = true;
+        document.getElementById('skyWhisper').classList.add('visible');
+        showToast('Lighting up the sky for Shuhu…');
+        audio.chime(587.33);
+        setTimeout(() => audio.chime(880), 220);
+        setTimeout(() => audio.chime(1174.66), 480);
+
+        const palette = ['#f7c97e', '#f9d89c', '#f6a6b8', '#e6c5ff', '#ffe5b8'];
+        const count = W < 600 ? 18 : 26;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const note = PRESET_NOTES[i % PRESET_NOTES.length];
+            const col = palette[i % palette.length];
+            const x = W * (0.08 + ((i + 0.5) / count) * 0.84) + (Math.random() - 0.5) * 36;
+            createLantern({
+              x,
+              y: HORIZON - 4 + Math.random() * 14,
+              color: col,
+              label: note.label,
+              text: note.text,
+              sign: note.sign,
+              scale: 0.58 + Math.random() * 0.52,
+              speed: 16 + Math.random() * 20,
+              isAmbient: i > 6
+            });
+          }, i * 165);
+        }
+
+        // Trigger a gentle shooting star
+        spawnShootingStar();
+        setTimeout(spawnShootingStar, 2600);
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: W * (0.15 + Math.random() * 0.5),
+          y: H * (0.06 + Math.random() * 0.16),
+          vx: 260 + Math.random() * 140,
+          vy: 90 + Math.random() * 60,
+          len: 95 + Math.random() * 55,
+          life: 1
+        });
+      }
+
+      // --- Rendering Helpers ---
+      function drawSky() {
+        const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
+        sky.addColorStop(0, '#040714');
+        sky.addColorStop(0.38, '#0b142d');
+        sky.addColorStop(0.72, '#1b2342');
+        sky.addColorStop(0.92, '#3a2d43');
+        sky.addColorStop(1, '#68443d');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, HORIZON + 2);
+
+        // Soft warm horizon glow
+        const hg = ctx.createRadialGradient(W * 0.5, HORIZON + 10, 10, W * 0.5, HORIZON + 10, W * 0.55);
+        hg.addColorStop(0, 'rgba(247, 178, 106, 0.20)');
+        hg.addColorStop(0.5, 'rgba(186, 108, 102, 0.08)');
+        hg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, 0, W, HORIZON + 2);
+      }
+
+      function drawStars() {
+        for (const s of stars) {
+          const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = s.hue;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const sh of shootingStars) {
+          const grad = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.len, sh.y - sh.len * 0.35);
+          grad.addColorStop(0, `rgba(255, 245, 224, ${sh.life})`);
+          grad.addColorStop(1, 'rgba(255, 245, 224, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(sh.x - sh.len, sh.y - sh.len * 0.35);
+          ctx.stroke();
+        }
+      }
+
+      function drawMoon() {
+        const px = (pointer.x - 0.5) * -14;
+        const py = (pointer.y - 0.5) * -8;
+        const mx = W * 0.76 + px;
+        const my = H * 0.19 + py;
+        const r = Math.min(W, H) * 0.048;
+
+        // Atmospheric halo
+        const halo = ctx.createRadialGradient(mx, my, r * 0.6, mx, my, r * 4.6);
+        halo.addColorStop(0, 'rgba(255, 238, 198, 0.28)');
+        halo.addColorStop(0.35, 'rgba(220, 200, 185, 0.09)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, r * 4.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Moon disc
+        const disc = ctx.createRadialGradient(mx - r * 0.25, my - r * 0.2, r * 0.1, mx, my, r);
+        disc.addColorStop(0, '#fffdf5');
+        disc.addColorStop(0.75, '#f6e7c8');
+        disc.addColorStop(1, '#e1cca5');
+        ctx.fillStyle = disc;
+        ctx.beginPath();
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        return { mx, my, r };
+      }
+
+      function drawMountains() {
+        const shift = (pointer.x - 0.5) * -22;
+
+        // Distant ridge
+        ctx.fillStyle = '#0e1429';
+        ctx.beginPath();
+        ctx.moveTo(-40, HORIZON + 4);
+        ctx.quadraticCurveTo(W * 0.12 + shift * 0.4, HORIZON - H * 0.11, W * 0.28 + shift * 0.4, HORIZON - H * 0.05);
+        ctx.quadraticCurveTo(W * 0.48 + shift * 0.4, HORIZON - H * 0.14, W * 0.66 + shift * 0.4, HORIZON - H * 0.06);
+        ctx.quadraticCurveTo(W * 0.84 + shift * 0.4, HORIZON - H * 0.13, W + 40, HORIZON - H * 0.04);
+        ctx.lineTo(W + 40, HORIZON + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nearer ridge
+        ctx.fillStyle = '#070b18';
+        ctx.beginPath();
+        ctx.moveTo(-40, HORIZON + 4);
+        ctx.quadraticCurveTo(W * 0.18 + shift, HORIZON - H * 0.065, W * 0.36 + shift, HORIZON - H * 0.02);
+        ctx.quadraticCurveTo(W * 0.54 + shift, HORIZON - H * 0.05, W * 0.72 + shift, HORIZON - H * 0.022);
+        ctx.quadraticCurveTo(W * 0.90 + shift, HORIZON - H * 0.078, W + 40, HORIZON - H * 0.015);
+        ctx.lineTo(W + 40, HORIZON + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawWater(moon) {
+        const water = ctx.createLinearGradient(0, HORIZON, 0, H);
+        water.addColorStop(0, '#1d1c2e');
+        water.addColorStop(0.22, '#0d142a');
+        water.addColorStop(0.65, '#070b1a');
+        water.addColorStop(1, '#040610');
+        ctx.fillStyle = water;
+        ctx.fillRect(0, HORIZON, W, H - HORIZON);
+
+        // Soft moon shimmer path on water
+        const shimmerW = moon.r * 2.2;
+        for (let i = 0; i < 24; i++) {
+          const t = i / 24;
+          const y = HORIZON + 6 + t * (H - HORIZON - 12);
+          const wave = Math.sin(time * 1.4 + i * 0.9) * (6 + t * 14);
+          const lineW = shimmerW * (0.45 + t * 1.15) * (0.65 + 0.35 * Math.sin(time * 1.8 + i));
+          ctx.fillStyle = `rgba(255, 236, 198, ${(1 - t) * 0.16})`;
+          ctx.fillRect(moon.mx - lineW / 2 + wave, y, lineW, 1.8 + t * 1.4);
+        }
+
+        // Horizon mist line
+        const mist = ctx.createLinearGradient(0, HORIZON - 4, 0, HORIZON + 18);
+        mist.addColorStop(0, 'rgba(247, 190, 128, 0.18)');
+        mist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, HORIZON - 4, W, 22);
+
+        // Interactive water ripples
+        for (const rp of ripples) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(247, 210, 150, ${rp.alpha})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.24, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawLanternReflection(l) {
+        const distFromHorizon = Math.max(0, HORIZON - l.y);
+        const heightRatio = Math.min(1, distFromHorizon / (HORIZON * 0.9));
+        const fade = l.alpha * (1 - heightRatio * 0.72) * 0.36;
+        if (fade <= 0.01) return;
+
+        const ry = HORIZON + 6 + Math.min(H - HORIZON - 24, distFromHorizon * 0.56);
+        const stretch = (26 + heightRatio * 28) * l.scale;
+        const { r, g, b } = l.rgb;
+
+        const grad = ctx.createRadialGradient(l.x, ry, 2, l.x, ry, stretch);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${fade})`);
+        grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${fade * 0.4})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx.save();
+        ctx.translate(l.x + Math.sin(time * 2.1 + l.phase) * 3, ry);
+        ctx.scale(0.55, 1.45);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, stretch * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLanternBody(l) {
+        const w = 26 * l.scale;
+        const h = 34 * l.scale;
+        const flicker = 0.92 + 0.08 * Math.sin(time * 9 + l.phase);
+        const tilt = Math.sin(time * l.swayFreq + l.phase) * 0.07;
+        const { r, g, b } = l.rgb;
+
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(tilt);
+        ctx.globalAlpha = l.alpha;
+
+        // Outer warm halo
+        const haloR = w * (l.isUserWish ? 3.1 : 2.35) * flicker;
+        const halo = ctx.createRadialGradient(0, h * 0.06, 2, 0, h * 0.06, haloR);
+        halo.addColorStop(0, `rgba(255, 244, 210, ${0.42 * flicker})`);
+        halo.addColorStop(0.32, `rgba(${r}, ${g}, ${b}, ${0.24 * flicker})`);
+        halo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, h * 0.06, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern paper silhouette (tapered softly at top and bottom)
+        const hw = w * 0.5;
+        const hh = h * 0.5;
+        const bodyGrad = ctx.createRadialGradient(0, hh * 0.25, 1, 0, 0, h * 0.72);
+        bodyGrad.addColorStop(0, '#fff9e6');
+        bodyGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.98)`);
+        bodyGrad.addColorStop(1, `rgba(${Math.max(0, r - 82)}, ${Math.max(0, g - 76)}, ${Math.max(0, b - 54)}, 0.92)`);
+
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.62, -hh);
+        ctx.quadraticCurveTo(0, -hh * 1.16, hw * 0.62, -hh);
+        ctx.quadraticCurveTo(hw * 1.12, -hh * 0.1, hw * 0.72, hh);
+        ctx.lineTo(-hw * 0.72, hh);
+        ctx.quadraticCurveTo(-hw * 1.12, -hh * 0.1, -hw * 0.62, -hh);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle vertical paper ribs
+        ctx.strokeStyle = `rgba(120, 56, 20, 0.22)`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -hh * 1.04);
+        ctx.lineTo(0, hh);
+        ctx.moveTo(-hw * 0.32, -hh * 0.98);
+        ctx.quadraticCurveTo(-hw * 0.5, 0, -hw * 0.35, hh);
+        ctx.moveTo(hw * 0.32, -hh * 0.98);
+        ctx.quadraticCurveTo(hw * 0.5, 0, hw * 0.35, hh);
+        ctx.stroke();
+
+        // Bottom bamboo rim & glowing flame core
+        ctx.fillStyle = 'rgba(72, 34, 16, 0.88)';
+        ctx.fillRect(-hw * 0.68, hh - 1.5, hw * 1.36, 3);
+
+        ctx.fillStyle = `rgba(255, 250, 224, ${0.9 * flicker})`;
+        ctx.beginPath();
+        ctx.ellipse(0, hh - 4.5, hw * 0.24, hh * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny ring mark for user's saved wish lanterns
+        if (l.isUserWish) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, w * 0.95, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawReeds() {
+        ctx.save();
+        ctx.strokeStyle = '#040712';
+        ctx.lineCap = 'round';
+        for (const r of reeds) {
+          const sway = Math.sin(time * 0.95 + r.phase) * 7;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(r.x, H);
+          ctx.quadraticCurveTo(
+            r.x + r.lean * 20 + sway * 0.4,
+            H - r.h * 0.55,
+            r.x + r.lean * 40 + sway,
+            H - r.h
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFireflies() {
+        for (const f of fireflies) {
+          const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 2.2 + f.phase));
+          const grad = ctx.createRadialGradient(f.x, f.y, 0.2, f.x, f.y, f.size * 5);
+          grad.addColorStop(0, `rgba(255, 232, 160, ${glow * 0.9})`);
+          grad.addColorStop(1, 'rgba(255, 210, 120, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size * 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawSparkles() {
+        for (const sp of sparkles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --- Update Loop ---
+      function update(dt) {
+        time += dt;
+        pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
+        pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
+
+        // Occasional ambient shooting star
+        if (Math.random() < dt * 0.055 && shootingStars.length < 2) {
+          spawnShootingStar();
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const sh = shootingStars[i];
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.life -= dt * 0.8;
+          if (sh.life <= 0) shootingStars.splice(i, 1);
+        }
+
+        for (const f of fireflies) {
+          f.x += (f.vx + Math.sin(time * 0.7 + f.phase) * 8) * dt;
+          f.y += (f.vy + Math.cos(time * 0.9 + f.phase) * 4) * dt;
+          if (f.x < -10) f.x = W + 10;
+          if (f.x > W + 10) f.x = -10;
+          if (f.y < HORIZON - 40) f.vy = Math.abs(f.vy);
+          if (f.y > HORIZON + 45) f.vy = -Math.abs(f.vy);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += dt * 36;
+          rp.alpha -= dt * 0.24;
+          if (rp.alpha <= 0 || rp.r > rp.maxR) ripples.splice(i, 1);
+        }
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy -= 14 * dt;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) sparkles.splice(i, 1);
+        }
+
+        // Update lanterns
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.alpha += (l.targetAlpha - l.alpha) * Math.min(1, dt * 1.8);
+          l.baseX += l.vx * dt;
+          l.x = l.baseX + Math.sin(time * l.swayFreq + l.phase) * l.swayAmp;
+          l.y += l.vy * dt;
+
+          // Gentle shrink as lanterns rise high into the sky
+          const age = time - l.birth;
+          if (l.y < H * 0.14) {
+            l.targetAlpha = Math.max(0, (l.y + 40) / (H * 0.14 + 40));
+          }
+          if (l.y < -80 || (age > 4 && l.alpha <= 0.01)) {
+            lanterns.splice(i, 1);
+          }
+        }
+
+        // Keep sky alive with a soft background lantern flow after start
+        if (started && lanterns.length < (finaleActive ? 22 : 7) && Math.random() < dt * (finaleActive ? 1.4 : 0.42)) {
+          const note = PRESET_NOTES[Math.floor(Math.random() * PRESET_NOTES.length)];
+          createLantern({
+            x: W * (0.08 + Math.random() * 0.84),
+            color: note.color,
+            label: note.label,
+            text: note.text,
+            sign: note.sign,
+            scale: 0.48 + Math.random() * 0.36,
+            speed: 14 + Math.random() * 14,
+            isAmbient: true
+          });
+        }
+      }
+
+      function render() {
+        drawSky();
+        drawStars();
+        const moon = drawMoon();
+        drawMountains();
+        drawWater(moon);
+
+        // Reflections behind shore reeds
+        for (const l of lanterns) {
+          drawLanternReflection(l);
+        }
+
+        // Draw lanterns (smaller/farther first)
+        const sorted = lanterns.slice().sort((a, b) => a.scale - b.scale);
+        for (const l of sorted) {
+          drawLanternBody(l);
+        }
+
+        drawFireflies();
+        drawSparkles();
+        drawReeds();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // --- UI Elements ---
+      const introOverlay = document.getElementById('introOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const audioBtn = document.getElementById('audioBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      const releaseBtn = document.getElementById('releaseBtn');
+      const wishBtn = document.getElementById('wishBtn');
+      const finaleBtn = document.getElementById('finaleBtn');
+      const drawerBtn = document.getElementById('drawerBtn');
+      const drawer = document.getElementById('drawer');
+      const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+      const drawerList = document.getElementById('drawerList');
+      const drawerSummary = document.getElementById('drawerSummary');
+      const clearWishesBtn = document.getElementById('clearWishesBtn');
+      const lanternCount = document.getElementById('lanternCount');
+      const backdrop = document.getElementById('backdrop');
+      const messageCard = document.getElementById('messageCard');
+      const cardGlow = document.getElementById('cardGlow');
+      const cardLabel = document.getElementById('cardLabel');
+      const cardText = document.getElementById('cardText');
+      const cardSign = document.getElementById('cardSign');
+      const cardCloseBtn = document.getElementById('cardCloseBtn');
+      const wishModal = document.getElementById('wishModal');
+      const wishInput = document.getElementById('wishInput');
+      const wishCancelBtn = document.getElementById('wishCancelBtn');
+      const wishLaunchBtn = document.getElementById('wishLaunchBtn');
+      const swatchGroup = document.getElementById('swatchGroup');
+      const toastEl = document.getElementById('toast');
+      const hintPill = document.getElementById('hintPill');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function updateCountUI() {
+        const total = releasedNotes.length + savedWishes.length;
+        lanternCount.textContent = String(total);
+        drawerSummary.textContent = `${total} lantern${total === 1 ? '' : 's'} in your sky`;
+      }
+
+      function renderDrawer() {
+        drawerList.innerHTML = '';
+        const combined = [
+          ...savedWishes.map((w) => ({ ...w, isUserWish: true })),
+          ...releasedNotes
+        ];
+        if (combined.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'drawer-item';
+          empty.innerHTML = '<div class="drawer-item-tag">Waiting for you</div><p>Release a lantern or write your first wish to fill this sky.</p>';
+          drawerList.appendChild(empty);
+          return;
+        }
+        for (const item of combined) {
+          const el = document.createElement('div');
+          el.className = 'drawer-item' + (item.isUserWish ? ' mine' : '');
+          const tag = document.createElement('div');
+          tag.className = 'drawer-item-tag';
+          tag.textContent = item.label || 'A Quiet Note';
+          const p = document.createElement('p');
+          p.textContent = item.text;
+          el.appendChild(tag);
+          el.appendChild(p);
+          drawerList.appendChild(el);
+        }
+      }
+
+      function closeAllOverlays() {
+        messageCard.classList.remove('open');
+        wishModal.classList.remove('open');
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+
+      function openMessageCard(l) {
+        cardGlow.style.setProperty('--card-accent', l.color);
+        cardLabel.textContent = l.label || 'A Quiet Note';
+        cardText.textContent = l.text;
+        cardSign.textContent = l.sign || '— Always yours';
+        closeAllOverlays();
+        backdrop.classList.add('open');
+        messageCard.classList.add('open');
+        audio.chime(l.isUserWish ? 1046.5 : 783.99);
+        hintPill.classList.add('faded');
+      }
+
+      function beginExperience() {
+        if (started) return;
+        started = true;
+        introOverlay.classList.add('hidden');
+        audio.toggle(true);
+        audioIcon.textContent = '♪';
+
+        // Gently launch the first few lanterns immediately
+        setTimeout(() => releasePresetLantern(W * 0.5), 250);
+        setTimeout(() => {
+          createLantern({
+            x: W * 0.28,
+            color: '#f6a6b8',
+            label: PRESET_NOTES[1].label,
+            text: PRESET_NOTES[1].text,
+            sign: PRESET_NOTES[1].sign,
+            scale: 0.78,
+            speed: 17,
+            isAmbient: true
+          });
+        }, 950);
+        setTimeout(() => {
+          if (savedWishes.length > 0) {
+            const w = savedWishes[0];
+            createLantern({
+              x: W * 0.68,
+              color: w.color || '#f6a6b8',
+              label: 'Your Saved Wish',
+              text: w.text,
+              sign: w.sign,
+              scale: 1.05,
+              speed: 16,
+              isUserWish: true
+            });
+          } else {
+            createLantern({
+              x: W * 0.70,
+              color: '#d8e6ff',
+              label: PRESET_NOTES[2].label,
+              text: PRESET_NOTES[2].text,
+              sign: PRESET_NOTES[2].sign,
+              scale: 0.72,
+              speed: 15,
+              isAmbient: true
+            });
+          }
+        }, 1650);
+      }
+
+      // --- Event Bindings ---
+      introOverlay.addEventListener('click', beginExperience);
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        beginExperience();
+      });
+
+      audioBtn.addEventListener('click', () => {
+        const on = audio.toggle();
+        audioIcon.textContent = on ? '♪' : '🔇';
+        showToast(on ? 'Music box on' : 'Music box paused');
+      });
+
+      releaseBtn.addEventListener('click', () => {
+        if (!started) beginExperience();
+        releasePresetLantern();
+        hintPill.classList.add('faded');
+      });
+
+      wishBtn.addEventListener('click', () => {
+        if (!started) beginExperience();
+        closeAllOverlays();
+        backdrop.classList.add('open');
+        wishModal.classList.add('open');
+        setTimeout(() => wishInput.focus(), 120);
+      });
+
+      wishCancelBtn.addEventListener('click', closeAllOverlays);
+
+      swatchGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.swatch');
+        if (!btn) return;
+        swatchGroup.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+        btn.classList.add('active');
+        selectedColor = btn.dataset.color || '#f7c97e';
+      });
+
+      wishLaunchBtn.addEventListener('click', () => {
+        const val = wishInput.value.trim();
+        if (!val) {
+          wishInput.focus();
+          showToast('Write a little wish first');
+          return;
+        }
+        wishInput.value = '';
+        closeAllOverlays();
+        releaseUserWish(val, selectedColor);
+      });
+
+      wishInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          wishLaunchBtn.click();
+        }
+      });
+
+      finaleBtn.addEventListener('click', () => {
+        if (!started) beginExperience();
+        triggerFinale();
+      });
+
+      drawerBtn.addEventListener('click', () => {
+        renderDrawer();
+        closeAllOverlays();
+        backdrop.classList.add('open');
+        drawer.classList.add('open');
+      });
+
+      drawerCloseBtn.addEventListener('click', closeAllOverlays);
+      cardCloseBtn.addEventListener('click', closeAllOverlays);
+      backdrop.addEventListener('click', closeAllOverlays);
+
+      clearWishesBtn.addEventListener('click', () => {
+        if (savedWishes.length === 0) return;
+        savedWishes = [];
+        persistWishes();
+        updateCountUI();
+        renderDrawer();
+        showToast('Saved wishes cleared');
+      });
+
+      // Canvas interactions: tap lantern to read, tap water for ripple, tap sky to release
+      canvas.addEventListener('pointermove', (e) => {
+        pointer.tx = e.clientX / Math.max(1, W);
+        pointer.ty = e.clientY / Math.max(1, H);
+      });
+
+      canvas.addEventListener('click', (e) => {
+        if (!started) return;
+        const x = e.clientX;
+        const y = e.clientY;
+
+        // Check closest lantern first
+        let hit = null;
+        let bestDist = Infinity;
+        for (const l of lanterns) {
+          const hitR = Math.max(30, 26 * l.scale);
+          const d = Math.hypot(x - l.x, y - l.y);
+          if (d < hitR && d < bestDist) {
+            bestDist = d;
+            hit = l;
+          }
+        }
+        if (hit && hit.text) {
+          hit.opened = true;
+          openMessageCard(hit);
+          return;
+        }
+
+        // Tap on lake creates gentle ripples & sparkles
+        if (y >= HORIZON) {
+          spawnRipple(x, y, 86, 0.62);
+          setTimeout(() => spawnRipple(x, y, 52, 0.36), 140);
+          spawnSparkles(x, y, '#f7c97e', 6);
+          audio.chime(523.25 + Math.random() * 260);
+          return;
+        }
+
+        // Tap in sky spawns a lantern right along that horizontal column
+        releasePresetLantern(Math.min(W - 40, Math.max(40, x)));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllOverlays();
+      });
+
+      // --- Boot ---
+      loadWishes();
+      updateCountUI();
+      resize();
+      initFireflies();
+
+      // Seed a few calm distant lanterns behind the intro screen
+      for (let i = 0; i < 6; i++) {
+        createLantern({
+          x: W * (0.12 + i * 0.15),
+          y: HORIZON * (0.35 + Math.random() * 0.52),
+          color: i % 2 === 0 ? '#f7c97e' : '#f6a6b8',
+          label: PRESET_NOTES[i].label,
+          text: PRESET_NOTES[i].text,
+          sign: PRESET_NOTES[i].sign,
+          scale: 0.55 + Math.random() * 0.3,
+          speed: 10 + Math.random() * 8,
+          isAmbient: true
+        });
+      }
+
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
