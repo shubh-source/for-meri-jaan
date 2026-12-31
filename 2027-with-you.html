@@ -234,10 +234,81 @@
       0%, 100% { box-shadow: 0 0 24px rgba(247, 202, 125, 0.2); }
       50% { box-shadow: 0 0 44px rgba(247, 202, 125, 0.4); }
     }
+
+    /* Dreamy Couple Photo Finale */
+    .photo-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 84px 22px 140px;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-wrap.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: min(88vw, 560px);
+      aspect-ratio: 16 / 10;
+      border-radius: 28px;
+      padding: 6px;
+      background: linear-gradient(135deg, rgba(247, 202, 125, 0.62), rgba(244, 162, 184, 0.45), rgba(255, 240, 210, 0.55));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 60px rgba(247, 202, 125, 0.22);
+      overflow: hidden;
+    }
+
+    .photo-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 23px;
+      overflow: hidden;
+      background: #0a0c18;
+    }
+
+    .photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 24%;
+      display: block;
+      animation: kenBurns 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.07); }
+    }
+
+    .photo-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 55%, rgba(8, 10, 22, 0.38) 100%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
   <canvas id="stageCanvas"></canvas>
+
+  <!-- Couple Photo Reveal (Final "Us" Scene) -->
+  <div class="photo-wrap" id="photoWrap" aria-hidden="true">
+    <div class="photo-frame">
+      <div class="photo-inner">
+        <img src="couple-2027.jpg" alt="Us together" />
+      </div>
+    </div>
+  </div>
 
   <!-- Opening Intro Overlay -->
   <div class="intro" id="introOverlay">
@@ -266,6 +337,7 @@
     <button class="pill" type="button" data-scene="1">Happy New Year</button>
     <button class="pill" type="button" data-scene="2">Shuhu</button>
     <button class="pill" type="button" data-scene="3">Forever</button>
+    <button class="pill" type="button" data-scene="4">Us ❤️</button>
   </nav>
 
   <script>
@@ -287,27 +359,35 @@
       const SCENES = [
         {
           text: '2027',
-          sub: 'A brand new year, glowing just for us.',
+          duration: 6800,
           caption: 'A new year, new dreams, and my heart still whispering only your name…',
           colors: ['#fff6dc', '#f7ca7d', '#e8a256', '#ffd9e3']
         },
         {
           text: 'HAPPY\nNEW YEAR',
-          sub: '',
+          duration: 7200,
           caption: 'Happy New Year 2027! May every single day glow with your smile.',
           colors: ['#fff8e8', '#f7ca7d', '#f4a2b8', '#f9e2b5']
         },
         {
           text: 'SHUHU',
           heart: true,
+          duration: 7200,
           caption: 'My peace, my favorite person, my whole world — thank you for being mine.',
           colors: ['#ffe8f0', '#f4a2b8', '#f7ca7d', '#ffffff']
         },
         {
           text: 'ALWAYS\nYOURS',
           heart: true,
+          duration: 7200,
           caption: 'Whatever 2027 brings, I’ll still be right here holding your hand. ❤️',
           colors: ['#fff5d6', '#f7ca7d', '#f4a2b8', '#d9c2ff']
+        },
+        {
+          isPhoto: true,
+          duration: 11000,
+          caption: 'Here’s to us, to 2027, and to every memory still waiting for us. ❤️',
+          colors: ['#fff6dc', '#f7ca7d', '#f4a2b8', '#ffe8f0']
         }
       ];
 
@@ -403,6 +483,22 @@
       }
 
       function sampleScenePoints(sc) {
+        if (sc.isPhoto) {
+          // Gently disperse stardust particles around the photo frame halo
+          const pts = [];
+          const count = W < 600 ? 180 : 280;
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            const rx = Math.min(W * 0.48, 340) + (Math.random() - 0.5) * 90;
+            const ry = Math.min(H * 0.30, 215) + (Math.random() - 0.5) * 80;
+            pts.push({
+              x: W / 2 + Math.cos(ang) * rx,
+              y: H * 0.46 + Math.sin(ang) * ry
+            });
+          }
+          return pts;
+        }
+
         offCtx.clearRect(0, 0, W, H);
         offCtx.fillStyle = '#fff';
         offCtx.textAlign = 'center';
@@ -524,14 +620,24 @@
       }
 
       const captionEl = document.getElementById('caption');
+      const photoWrap = document.getElementById('photoWrap');
       const pills = Array.from(document.querySelectorAll('.pill'));
 
       function setScene(idx, fromUser = false) {
         sceneIdx = (idx + SCENES.length) % SCENES.length;
         const sc = SCENES[sceneIdx];
         buildTargets(sc);
-        captionEl.textContent = sc.caption;
+        photoWrap.classList.toggle('visible', !!sc.isPhoto);
+        captionEl.style.opacity = '0';
+        setTimeout(() => {
+          captionEl.textContent = sc.caption;
+          captionEl.style.opacity = '1';
+        }, 220);
         pills.forEach((p, i) => p.classList.toggle('active', i === sceneIdx));
+        if (sc.isPhoto) {
+          spawnBurst(W * 0.25, H * 0.28);
+          spawnBurst(W * 0.75, H * 0.28);
+        }
         if (fromUser) {
           audio.chime();
           spawnBurst(W / 2, H * 0.44);
@@ -540,10 +646,12 @@
       }
 
       function restartAutoCycle() {
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
+        clearTimeout(autoTimer);
+        const wait = SCENES[sceneIdx].duration || 7200;
+        autoTimer = setTimeout(() => {
           setScene(sceneIdx + 1, false);
-        }, 5600);
+          restartAutoCycle();
+        }, wait);
       }
 
       function render(now) {
@@ -576,7 +684,7 @@
           const dxT = p.tx + breathe - p.x;
           const dyT = p.ty + Math.cos(time * 1.5 + p.ph) * (p.active ? 1.4 : 10) - p.y;
 
-          const spring = p.active ? 0.08 : 0.012;
+          const spring = p.active ? 0.062 : 0.012;
           p.vx += dxT * spring;
           p.vy += dyT * spring;
 
