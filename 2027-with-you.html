@@ -148,10 +148,109 @@
       pointer-events: none;
       white-space: nowrap;
     }
+
+    /* Cinematic Opening Intro */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(
+        circle at 50% 46%,
+        rgba(18, 20, 42, 0.58),
+        rgba(2, 3, 9, 0.92)
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 1.05s ease, visibility 1.05s ease;
+      cursor: pointer;
+    }
+
+    .intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #f7ca7d;
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(3rem, 9vw, 5.2rem);
+      font-weight: 700;
+      color: #fff5e2;
+      text-shadow: 0 0 40px rgba(247, 202, 125, 0.45);
+      line-height: 1.06;
+      margin-bottom: 12px;
+    }
+
+    .intro-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.14rem, 3vw, 1.44rem);
+      color: rgba(248, 236, 220, 0.84);
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 202, 125, 0.54);
+      background: linear-gradient(135deg, rgba(247, 202, 125, 0.28), rgba(244, 162, 184, 0.2));
+      color: #fff7e8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(247, 202, 125, 0.24);
+      animation: introPulse 2.6s ease-in-out infinite;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .intro-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 44px rgba(247, 202, 125, 0.42);
+    }
+
+    @keyframes introPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(247, 202, 125, 0.2); }
+      50% { box-shadow: 0 0 44px rgba(247, 202, 125, 0.4); }
+    }
   </style>
 </head>
 <body>
   <canvas id="stageCanvas"></canvas>
+
+  <!-- Opening Intro Overlay -->
+  <div class="intro" id="introOverlay">
+    <div class="intro-kicker">Midnight · Happy New Year 2027</div>
+    <h1 class="intro-title">Hey Shuhu…</h1>
+    <p class="intro-sub">
+      Ek chhota sa aasmaan banaya hai, jo sirf tere naam se jagmagata hai.
+    </p>
+    <button class="intro-btn" id="startBtn" type="button">
+      <span>Tap to Begin</span>
+      <span>✦</span>
+    </button>
+  </div>
 
   <header class="hud-top">
     <div class="brand">For My Shuhu ✨</div>
@@ -534,6 +633,32 @@
       });
 
       const soundBtn = document.getElementById('soundBtn');
+      const introOverlay = document.getElementById('introOverlay');
+      const startBtn = document.getElementById('startBtn');
+      let started = false;
+
+      function beginShow() {
+        if (started) return;
+        started = true;
+        introOverlay.classList.add('hidden');
+        if (!audio.on) {
+          audio.toggle();
+          soundBtn.textContent = '♪';
+        }
+        audio.chime();
+        spawnBurst(W * 0.5, H * 0.42);
+        setTimeout(() => spawnBurst(W * 0.32, H * 0.34), 220);
+        setTimeout(() => spawnBurst(W * 0.68, H * 0.34), 440);
+        setScene(0, false);
+        restartAutoCycle();
+      }
+
+      introOverlay.addEventListener('click', beginShow);
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        beginShow();
+      });
+
       soundBtn.addEventListener('click', () => {
         const on = audio.toggle();
         soundBtn.textContent = on ? '♪' : '🔇';
@@ -559,7 +684,6 @@
       // Paint clean dark base on first frame
       ctx.fillStyle = '#03040a';
       ctx.fillRect(0, 0, W, H);
-      restartAutoCycle();
       requestAnimationFrame(render);
     })();
   </script>
