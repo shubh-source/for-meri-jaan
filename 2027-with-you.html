@@ -395,8 +395,11 @@
       let autoTimer = null;
       let particles = [];
       let stars = [];
+      let shootingStars = [];
       let bursts = [];
       let pointer = { x: -9999, y: -9999, down: false };
+      const skyCanvas = document.createElement('canvas');
+      const skyCtx = skyCanvas.getContext('2d');
 
       // Soft celesta music box
       class MusicBox {
@@ -454,6 +457,65 @@
 
       const audio = new MusicBox();
 
+      function renderRealSky() {
+        skyCanvas.width = Math.max(1, Math.floor(W));
+        skyCanvas.height = Math.max(1, Math.floor(H));
+
+        // Deep atmospheric midnight gradient
+        const grad = skyCtx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#02040a');
+        grad.addColorStop(0.32, '#060f24');
+        grad.addColorStop(0.68, '#0c1a36');
+        grad.addColorStop(0.90, '#142240');
+        grad.addColorStop(1, '#1c2640');
+        skyCtx.fillStyle = grad;
+        skyCtx.fillRect(0, 0, W, H);
+
+        // Subtle diagonal Milky Way nebula clouds
+        const clouds = [
+          { x: W * 0.22, y: H * 0.20, r: Math.max(W, H) * 0.38, c: 'rgba(110, 146, 214, 0.09)' },
+          { x: W * 0.44, y: H * 0.38, r: Math.max(W, H) * 0.42, c: 'rgba(164, 148, 206, 0.075)' },
+          { x: W * 0.66, y: H * 0.52, r: Math.max(W, H) * 0.36, c: 'rgba(128, 166, 224, 0.08)' },
+          { x: W * 0.82, y: H * 0.24, r: Math.max(W, H) * 0.26, c: 'rgba(196, 174, 218, 0.05)' },
+          { x: W * 0.50, y: H * 0.96, r: Math.max(W, H) * 0.48, c: 'rgba(218, 178, 134, 0.06)' }
+        ];
+        for (const cl of clouds) {
+          const g = skyCtx.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, cl.r);
+          g.addColorStop(0, cl.c);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          skyCtx.fillStyle = g;
+          skyCtx.fillRect(0, 0, W, H);
+        }
+
+        // Dense faint Milky Way background star dust
+        const dustCount = Math.min(720, Math.floor((W * H) / 1600));
+        for (let i = 0; i < dustCount; i++) {
+          const along = Math.random();
+          const spread = (Math.random() + Math.random() + Math.random() - 1.5) * 0.34;
+          const x = (along * 1.15 - 0.08 + spread * 0.45) * W;
+          const y = (along * 0.82 + 0.05 + spread * 0.72) * H;
+          const r = Math.random() * 0.85 + 0.2;
+          const a = Math.random() * 0.48 + 0.10;
+          skyCtx.globalAlpha = a;
+          skyCtx.fillStyle = Math.random() < 0.35 ? '#d8e8ff' : Math.random() < 0.6 ? '#ffffff' : '#ffe9ce';
+          skyCtx.beginPath();
+          skyCtx.arc(x, y, r, 0, Math.PI * 2);
+          skyCtx.fill();
+        }
+        skyCtx.globalAlpha = 1;
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: W * (0.08 + Math.random() * 0.62),
+          y: H * (0.05 + Math.random() * 0.28),
+          vx: 360 + Math.random() * 200,
+          vy: 140 + Math.random() * 110,
+          len: 100 + Math.random() * 75,
+          life: 1
+        });
+      }
+
       function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
@@ -467,15 +529,22 @@
         off.width = Math.max(1, Math.floor(W));
         off.height = Math.max(1, Math.floor(H));
 
+        renderRealSky();
+
+        // Astronomically tinted twinkling stars + crisp hero stars
+        const starColors = ['#cfe2ff', '#ffffff', '#fff6e8', '#ffe3bd', '#e4efff'];
         stars = [];
-        const sc = Math.min(220, Math.floor((W * H) / 4800));
+        const sc = Math.min(340, Math.floor((W * H) / 3000));
         for (let i = 0; i < sc; i++) {
+          const hero = Math.random() < 0.045;
           stars.push({
             x: Math.random() * W,
-            y: Math.random() * H,
-            r: Math.random() * 1.35 + 0.25,
+            y: Math.random() * H * 0.94,
+            r: hero ? (1.7 + Math.random() * 1.1) : (Math.random() * 1.3 + 0.3),
             p: Math.random() * Math.PI * 2,
-            s: Math.random() * 1.5 + 0.4
+            s: Math.random() * 1.7 + 0.45,
+            col: starColors[Math.floor(Math.random() * starColors.length)],
+            hero
           });
         }
 
@@ -659,20 +728,63 @@
         last = now;
         time += dt;
 
-        // Subtle silky trail backdrop
-        ctx.fillStyle = 'rgba(4, 6, 14, 0.28)';
-        ctx.fillRect(0, 0, W, H);
+        // Real photographic night sky with Milky Way & star dust
+        ctx.drawImage(skyCanvas, 0, 0, W, H);
 
-        // Ambient twinkling background stars
+        // Twinkling multi-temperature stars + 4-point hero stars
         for (const s of stars) {
-          const a = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(time * s.s + s.p));
+          const a = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(time * s.s + s.p));
           ctx.globalAlpha = a;
-          ctx.fillStyle = '#fff3db';
+          ctx.fillStyle = s.col;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
+
+          if (s.hero) {
+            const spike = s.r * (4.2 + Math.sin(time * s.s + s.p) * 1.4);
+            ctx.strokeStyle = s.col;
+            ctx.globalAlpha = a * 0.45;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(s.x - spike, s.y);
+            ctx.lineTo(s.x + spike, s.y);
+            ctx.moveTo(s.x, s.y - spike);
+            ctx.lineTo(s.x, s.y + spike);
+            ctx.stroke();
+
+            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5.2);
+            halo.addColorStop(0, 'rgba(225, 238, 255, 0.22)');
+            halo.addColorStop(1, 'rgba(225, 238, 255, 0)');
+            ctx.globalAlpha = a;
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r * 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
         ctx.globalAlpha = 1;
+
+        // Occasional realistic shooting stars
+        if (Math.random() < dt * 0.14 && shootingStars.length < 2) {
+          spawnShootingStar();
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const sh = shootingStars[i];
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.life -= dt * 0.85;
+          if (sh.life <= 0) { shootingStars.splice(i, 1); continue; }
+          const g = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.len, sh.y - sh.len * 0.42);
+          g.addColorStop(0, `rgba(255, 250, 240, ${sh.life})`);
+          g.addColorStop(0.35, `rgba(205, 224, 255, ${sh.life * 0.55})`);
+          g.addColorStop(1, 'rgba(205, 224, 255, 0)');
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(sh.x - sh.len, sh.y - sh.len * 0.42);
+          ctx.stroke();
+        }
 
         // Interactive stardust particles
         const repulseR = 92;
