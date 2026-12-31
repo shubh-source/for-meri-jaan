@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 With You, Shuhu ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #03040a;
+      color: #fff6e6;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Ultra-clean floating header */
+    .hud-top {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .brand {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+      color: rgba(255, 236, 198, 0.92);
+      text-shadow: 0 0 20px rgba(247, 202, 125, 0.45);
+      pointer-events: auto;
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 224, 170, 0.28);
+      background: rgba(8, 10, 22, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffecc6;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Poetic caption directly on the night sky */
+    .caption {
+      position: fixed;
+      bottom: calc(max(22px, env(safe-area-inset-bottom)) + 68px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 680px);
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.12rem, 3.1vw, 1.48rem);
+      color: rgba(255, 240, 214, 0.86);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.6s ease;
+    }
+
+    /* Sleek chapter selector pills */
+    .dock {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(10, 12, 26, 0.56);
+      border: 1px solid rgba(247, 202, 125, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+
+    .pill {
+      border: none;
+      background: transparent;
+      color: rgba(245, 232, 212, 0.72);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .pill.active {
+      background: linear-gradient(135deg, rgba(247, 202, 125, 0.34), rgba(244, 162, 184, 0.24));
+      color: #fff8eb;
+      box-shadow: 0 0 18px rgba(247, 202, 125, 0.2);
+    }
+
+    .hint {
+      position: fixed;
+      top: max(62px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(247, 210, 150, 0.52);
+      z-index: 8;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stageCanvas"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">For My Shuhu ✨</div>
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="Toggle music">♪</button>
+  </header>
+
+  <div class="hint">Drag through the stars • Tap for fireworks</div>
+
+  <div class="caption" id="caption">Har naye saal ki sabse khoobsurat shuruat — sirf tere saath.</div>
+
+  <nav class="dock" aria-label="Stardust scenes">
+    <button class="pill active" type="button" data-scene="0">2027</button>
+    <button class="pill" type="button" data-scene="1">Happy New Year</button>
+    <button class="pill" type="button" data-scene="2">Shuhu</button>
+    <button class="pill" type="button" data-scene="3">Forever</button>
+  </nav>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      const off = document.createElement('canvas');
+      const offCtx = off.getContext('2d');
+
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      let time = 0;
+      let last = performance.now();
+
+      // Scenes that morph smoothly like a glowing golden drone/stardust show
+      const SCENES = [
+        {
+          text: '2027',
+          sub: 'A brand new year, glowing just for us.',
+          caption: 'Ek naya saal, naye sapne, aur dil mein sirf tera naam…',
+          colors: ['#fff6dc', '#f7ca7d', '#e8a256', '#ffd9e3']
+        },
+        {
+          text: 'HAPPY\nNEW YEAR',
+          sub: '',
+          caption: 'Happy New Year 2027! Har din teri hansi se roshan ho.',
+          colors: ['#fff8e8', '#f7ca7d', '#f4a2b8', '#f9e2b5']
+        },
+        {
+          text: 'SHUHU',
+          heart: true,
+          caption: 'Meri jaan, meri sukoon, mera sab kuch — thank you for being mine.',
+          colors: ['#ffe8f0', '#f4a2b8', '#f7ca7d', '#ffffff']
+        },
+        {
+          text: 'ALWAYS\nYOURS',
+          heart: true,
+          caption: 'Chahe 2027 kaisa bhi ho — main hamesha tera haath thaam ke chalunga. ❤️',
+          colors: ['#fff5d6', '#f7ca7d', '#f4a2b8', '#d9c2ff']
+        }
+      ];
+
+      let sceneIdx = 0;
+      let autoTimer = null;
+      let particles = [];
+      let stars = [];
+      let bursts = [];
+      let pointer = { x: -9999, y: -9999, down: false };
+
+      // Soft celesta music box
+      class MusicBox {
+        constructor() {
+          this.ctx = null;
+          this.on = false;
+          this.timer = null;
+          this.step = 0;
+          this.notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 0];
+        }
+        ensure() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return true;
+        }
+        note(freq, vol = 0.032, dur = 2.4) {
+          if (!this.on || !this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          o.start(now);
+          o.stop(now + dur + 0.05);
+        }
+        chime() {
+          if (!this.on) return;
+          this.note(783.99, 0.04, 1.8);
+          setTimeout(() => this.note(1046.5, 0.03, 2.0), 100);
+        }
+        toggle() {
+          if (!this.on && !this.ensure()) return false;
+          this.on = !this.on;
+          if (this.on) {
+            this.timer = setInterval(() => {
+              this.note(this.notes[this.step % this.notes.length]);
+              this.step++;
+            }, 620);
+          } else if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+          return this.on;
+        }
+      }
+
+      const audio = new MusicBox();
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        off.width = Math.max(1, Math.floor(W));
+        off.height = Math.max(1, Math.floor(H));
+
+        stars = [];
+        const sc = Math.min(220, Math.floor((W * H) / 4800));
+        for (let i = 0; i < sc; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 1.35 + 0.25,
+            p: Math.random() * Math.PI * 2,
+            s: Math.random() * 1.5 + 0.4
+          });
+        }
+
+        buildTargets(SCENES[sceneIdx]);
+      }
+
+      function sampleScenePoints(sc) {
+        offCtx.clearRect(0, 0, W, H);
+        offCtx.fillStyle = '#fff';
+        offCtx.textAlign = 'center';
+        offCtx.textBaseline = 'middle';
+
+        const lines = sc.text.split('\n');
+        const isSingle = lines.length === 1;
+        const baseFont = sc.text === '2027'
+          ? Math.min(W * 0.34, H * 0.36, 290)
+          : isSingle
+            ? Math.min(W * 0.22, H * 0.24, 190)
+            : Math.min(W * 0.145, H * 0.16, 132);
+
+        offCtx.font = `700 ${Math.round(baseFont)}px "Cormorant Garamond", Georgia, serif`;
+        const centerY = H * (sc.heart ? 0.40 : 0.44);
+        const lineH = baseFont * 1.02;
+        lines.forEach((line, i) => {
+          const y = centerY + (i - (lines.length - 1) / 2) * lineH;
+          offCtx.fillText(line, W / 2, y);
+        });
+
+        const step = Math.max(4, Math.min(7, Math.floor(Math.min(W, H) / 108)));
+        const img = offCtx.getImageData(0, 0, W, H).data;
+        const pts = [];
+        for (let y = 0; y < H; y += step) {
+          for (let x = 0; x < W; x += step) {
+            if (img[(y * W + x) * 4 + 3] > 140) {
+              pts.push({ x, y });
+            }
+          }
+        }
+
+        // Add delicate glowing heart outline beneath name
+        if (sc.heart) {
+          const hScale = Math.min(W, H) * 0.0082;
+          const hx0 = W / 2;
+          const hy0 = Math.min(H * 0.64, centerY + lineH * (lines.length * 0.62) + 28);
+          for (let i = 0; i < 110; i++) {
+            const t = (i / 110) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3) * hScale;
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hScale;
+            pts.push({ x: hx0 + hx, y: hy0 + hy, isHeart: true });
+          }
+        }
+
+        // Cap particle count for locked 60fps on every phone
+        const maxPts = W < 600 ? 1150 : 1900;
+        if (pts.length > maxPts) {
+          const stride = pts.length / maxPts;
+          const trimmed = [];
+          for (let i = 0; i < maxPts; i++) {
+            trimmed.push(pts[Math.floor(i * stride)]);
+          }
+          return trimmed;
+        }
+        return pts;
+      }
+
+      function buildTargets(sc) {
+        const pts = sampleScenePoints(sc);
+        const palette = sc.colors;
+
+        while (particles.length < pts.length) {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: 0,
+            vy: 0,
+            tx: W / 2,
+            ty: H / 2,
+            r: 1.4 + Math.random() * 1.9,
+            col: palette[Math.floor(Math.random() * palette.length)],
+            ph: Math.random() * Math.PI * 2,
+            active: true
+          });
+        }
+
+        // Shuffle targets for dreamy swirling transitions
+        for (let i = pts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pts[i];
+          pts[i] = pts[j];
+          pts[j] = tmp;
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (i < pts.length) {
+            p.tx = pts[i].x;
+            p.ty = pts[i].y;
+            p.active = true;
+            p.col = pts[i].isHeart ? '#f48ea8' : palette[i % palette.length];
+            p.r = pts[i].isHeart ? 2.1 + Math.random() * 1.2 : 1.35 + Math.random() * 1.85;
+          } else {
+            p.active = false;
+            p.tx = Math.random() * W;
+            p.ty = Math.random() * H;
+            p.r = 1.0 + Math.random() * 0.9;
+          }
+        }
+      }
+
+      function spawnBurst(x, y) {
+        const cols = ['#fff6dc', '#f7ca7d', '#f4a2b8', '#e6d2ff'];
+        for (let i = 0; i < 42; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 155;
+          bursts.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            life: 1,
+            decay: 0.55 + Math.random() * 0.55,
+            r: 1.4 + Math.random() * 2.1,
+            col: cols[i % cols.length]
+          });
+        }
+      }
+
+      const captionEl = document.getElementById('caption');
+      const pills = Array.from(document.querySelectorAll('.pill'));
+
+      function setScene(idx, fromUser = false) {
+        sceneIdx = (idx + SCENES.length) % SCENES.length;
+        const sc = SCENES[sceneIdx];
+        buildTargets(sc);
+        captionEl.textContent = sc.caption;
+        pills.forEach((p, i) => p.classList.toggle('active', i === sceneIdx));
+        if (fromUser) {
+          audio.chime();
+          spawnBurst(W / 2, H * 0.44);
+          restartAutoCycle();
+        }
+      }
+
+      function restartAutoCycle() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => {
+          setScene(sceneIdx + 1, false);
+        }, 5600);
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        time += dt;
+
+        // Subtle silky trail backdrop
+        ctx.fillStyle = 'rgba(4, 6, 14, 0.28)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient twinkling background stars
+        for (const s of stars) {
+          const a = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(time * s.s + s.p));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = '#fff3db';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Interactive stardust particles
+        const repulseR = 92;
+        const repulseR2 = repulseR * repulseR;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const breathe = p.active ? Math.sin(time * 1.9 + p.ph) * 1.6 : Math.sin(time * 0.6 + p.ph) * 10;
+          const dxT = p.tx + breathe - p.x;
+          const dyT = p.ty + Math.cos(time * 1.5 + p.ph) * (p.active ? 1.4 : 10) - p.y;
+
+          const spring = p.active ? 0.08 : 0.012;
+          p.vx += dxT * spring;
+          p.vy += dyT * spring;
+
+          // Repel smoothly from finger/mouse
+          const dxP = p.x - pointer.x;
+          const dyP = p.y - pointer.y;
+          const d2 = dxP * dxP + dyP * dyP;
+          if (d2 < repulseR2 && d2 > 0.1) {
+            const d = Math.sqrt(d2);
+            const f = (1 - d / repulseR) * 11;
+            p.vx += (dxP / d) * f;
+            p.vy += (dyP / d) * f;
+          }
+
+          p.vx *= 0.84;
+          p.vy *= 0.84;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          const twinkle = p.active ? (0.76 + 0.24 * Math.sin(time * 3.8 + p.ph)) : 0.22;
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Firework tap bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += 90 * dt;
+          b.vx *= 0.98;
+          b.life -= b.decay * dt;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, b.life);
+          ctx.fillStyle = b.col;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(render);
+      }
+
+      // --- Controls ---
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          setScene(Number(pill.dataset.scene), true);
+        });
+      });
+
+      const soundBtn = document.getElementById('soundBtn');
+      soundBtn.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundBtn.textContent = on ? '♪' : '🔇';
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      });
+      canvas.addEventListener('pointerleave', () => {
+        pointer.x = -9999;
+        pointer.y = -9999;
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        spawnBurst(e.clientX, e.clientY);
+        audio.chime();
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      // Paint clean dark base on first frame
+      ctx.fillStyle = '#03040a';
+      ctx.fillRect(0, 0, W, H);
+      restartAutoCycle();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
