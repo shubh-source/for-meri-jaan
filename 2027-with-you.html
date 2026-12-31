@@ -7,10 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <style>
+    :root {
+      --gold: #f7cf86;
+      --gold-bright: #fff2d2;
+      --rose: #f3a6bc;
+      --glass: rgba(8, 12, 26, 0.56);
+      --border: rgba(247, 207, 134, 0.28);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -23,23 +31,114 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #03040a;
-      color: #fff6e6;
+      background: #02050d;
+      color: #fff8ec;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       user-select: none;
     }
 
-    #stageCanvas {
+    #skyCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-      touch-action: none;
-      cursor: crosshair;
+      z-index: 0;
+      cursor: pointer;
     }
 
-    /* Ultra-clean floating header */
+    /* Soft cinema vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        transparent 42%,
+        rgba(2, 4, 12, 0.62) 100%
+      );
+    }
+
+    /* Opening Intro Overlay */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(
+        circle at 50% 46%,
+        rgba(12, 18, 38, 0.58),
+        rgba(2, 4, 10, 0.90)
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 1.1s ease, visibility 1.1s ease;
+      cursor: pointer;
+    }
+
+    .intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(3.1rem, 9vw, 5.4rem);
+      font-weight: 700;
+      color: #fff6e6;
+      text-shadow: 0 0 42px rgba(247, 207, 134, 0.45);
+      line-height: 1.06;
+      margin-bottom: 12px;
+    }
+
+    .intro-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.16rem, 3vw, 1.46rem);
+      color: rgba(248, 236, 222, 0.86);
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+
+    .intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 207, 134, 0.55);
+      background: linear-gradient(135deg, rgba(247, 207, 134, 0.30), rgba(243, 166, 188, 0.22));
+      color: #fff8eb;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 0 34px rgba(247, 207, 134, 0.24);
+      animation: softGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(247, 207, 134, 0.2); }
+      50% { box-shadow: 0 0 46px rgba(247, 207, 134, 0.44); }
+    }
+
+    /* Top Minimal Header */
     .hud-top {
       position: fixed;
       top: max(18px, env(safe-area-inset-top));
@@ -48,15 +147,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 10;
+      z-index: 20;
       pointer-events: none;
     }
 
     .brand {
       font-family: 'Dancing Script', cursive;
-      font-size: 1.35rem;
-      color: rgba(255, 236, 198, 0.92);
-      text-shadow: 0 0 20px rgba(247, 202, 125, 0.45);
+      font-size: 1.38rem;
+      color: var(--gold-bright);
+      text-shadow: 0 0 20px rgba(247, 207, 134, 0.4);
       pointer-events: auto;
     }
 
@@ -65,11 +164,11 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 224, 170, 0.28);
-      background: rgba(8, 10, 22, 0.5);
+      border: 1px solid var(--border);
+      background: var(--glass);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #ffecc6;
+      color: var(--gold-bright);
       font-size: 0.95rem;
       cursor: pointer;
       display: flex;
@@ -77,40 +176,192 @@
       justify-content: center;
     }
 
-    /* Poetic caption directly on the night sky */
-    .caption {
+    /* Center Stage — Razor-Sharp Cinema Scenes */
+    .stage {
       position: fixed;
-      bottom: calc(max(22px, env(safe-area-inset-bottom)) + 68px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92vw, 680px);
-      text-align: center;
+      inset: 0;
       z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px 128px;
       pointer-events: none;
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: clamp(1.12rem, 3.1vw, 1.48rem);
-      color: rgba(255, 240, 214, 0.86);
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
-      transition: opacity 0.6s ease;
     }
 
-    /* Sleek chapter selector pills */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px 128px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      filter: blur(10px);
+      transition:
+        opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.3s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.1s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .scene-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .gold-year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(5rem, 19vw, 10.5rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      line-height: 0.95;
+      background: linear-gradient(
+        115deg,
+        #fff5dc 0%,
+        #f7cf86 28%,
+        #ffffff 50%,
+        #f3a6bc 74%,
+        #f7cf86 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 6s linear infinite;
+      filter: drop-shadow(0 0 36px rgba(247, 207, 134, 0.35));
+      margin-bottom: 18px;
+    }
+
+    @keyframes goldShimmer {
+      to { background-position: 220% center; }
+    }
+
+    .script-hero {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(3.1rem, 10.5vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1.08;
+      color: #fff7ea;
+      text-shadow:
+        0 0 34px rgba(247, 207, 134, 0.45),
+        0 0 70px rgba(243, 166, 188, 0.25),
+        0 4px 22px rgba(0, 0, 0, 0.55);
+      margin-bottom: 16px;
+    }
+
+    .serif-hero {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 9vw, 5.4rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #fff6e6;
+      text-shadow:
+        0 0 38px rgba(247, 207, 134, 0.4),
+        0 4px 22px rgba(0, 0, 0, 0.55);
+      margin-bottom: 16px;
+    }
+
+    .heart-aura {
+      width: 64px;
+      height: 64px;
+      margin: 4px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 166, 188, 0.28), transparent 72%);
+      animation: beat 1.9s ease-in-out infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.16); }
+      32% { transform: scale(1.02); }
+      46% { transform: scale(1.12); }
+    }
+
+    .scene-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.18rem, 3.2vw, 1.56rem);
+      color: rgba(255, 244, 226, 0.88);
+      max-width: 560px;
+      line-height: 1.48;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.82);
+    }
+
+    /* Final Photo Frame */
+    .photo-frame {
+      position: relative;
+      width: min(88vw, 560px);
+      aspect-ratio: 16 / 10;
+      border-radius: 28px;
+      padding: 5px;
+      background: linear-gradient(
+        135deg,
+        rgba(247, 207, 134, 0.72),
+        rgba(243, 166, 188, 0.55),
+        rgba(255, 246, 226, 0.6)
+      );
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.68),
+        0 0 64px rgba(247, 207, 134, 0.24);
+      margin-bottom: 20px;
+    }
+
+    .photo-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #080b18;
+    }
+
+    .photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      animation: kenBurns 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* Sleek Bottom Navigation Dock */
     .dock {
       position: fixed;
       bottom: max(18px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 12;
+      z-index: 22;
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 5px;
       border-radius: 999px;
-      background: rgba(10, 12, 26, 0.56);
-      border: 1px solid rgba(247, 202, 125, 0.24);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       max-width: calc(100vw - 20px);
       overflow-x: auto;
     }
@@ -130,187 +381,31 @@
     }
 
     .pill.active {
-      background: linear-gradient(135deg, rgba(247, 202, 125, 0.34), rgba(244, 162, 184, 0.24));
+      background: linear-gradient(135deg, rgba(247, 207, 134, 0.34), rgba(243, 166, 188, 0.24));
       color: #fff8eb;
-      box-shadow: 0 0 18px rgba(247, 202, 125, 0.2);
+      box-shadow: 0 0 18px rgba(247, 207, 134, 0.22);
     }
 
-    .hint {
+    .tap-hint {
       position: fixed;
-      top: max(62px, env(safe-area-inset-top));
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 58px);
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(247, 210, 150, 0.52);
-      z-index: 8;
+      color: rgba(247, 214, 160, 0.5);
+      z-index: 15;
       pointer-events: none;
       white-space: nowrap;
-    }
-
-    /* Cinematic Opening Intro */
-    .intro {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      text-align: center;
-      background: radial-gradient(
-        circle at 50% 46%,
-        rgba(18, 20, 42, 0.58),
-        rgba(2, 3, 9, 0.92)
-      );
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: opacity 1.05s ease, visibility 1.05s ease;
-      cursor: pointer;
-    }
-
-    .intro.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-kicker {
-      font-size: 0.7rem;
-      letter-spacing: 0.34em;
-      text-transform: uppercase;
-      color: #f7ca7d;
-      opacity: 0.9;
-      margin-bottom: 14px;
-    }
-
-    .intro-title {
-      font-family: 'Dancing Script', cursive;
-      font-size: clamp(3rem, 9vw, 5.2rem);
-      font-weight: 700;
-      color: #fff5e2;
-      text-shadow: 0 0 40px rgba(247, 202, 125, 0.45);
-      line-height: 1.06;
-      margin-bottom: 12px;
-    }
-
-    .intro-sub {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: clamp(1.14rem, 3vw, 1.44rem);
-      color: rgba(248, 236, 220, 0.84);
-      max-width: 440px;
-      line-height: 1.5;
-      margin-bottom: 32px;
-    }
-
-    .intro-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 30px;
-      border-radius: 999px;
-      border: 1px solid rgba(247, 202, 125, 0.54);
-      background: linear-gradient(135deg, rgba(247, 202, 125, 0.28), rgba(244, 162, 184, 0.2));
-      color: #fff7e8;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      box-shadow: 0 0 30px rgba(247, 202, 125, 0.24);
-      animation: introPulse 2.6s ease-in-out infinite;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .intro-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 44px rgba(247, 202, 125, 0.42);
-    }
-
-    @keyframes introPulse {
-      0%, 100% { box-shadow: 0 0 24px rgba(247, 202, 125, 0.2); }
-      50% { box-shadow: 0 0 44px rgba(247, 202, 125, 0.4); }
-    }
-
-    /* Dreamy Couple Photo Finale */
-    .photo-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 84px 22px 140px;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.92);
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .photo-wrap.visible {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .photo-frame {
-      position: relative;
-      width: min(88vw, 560px);
-      aspect-ratio: 16 / 10;
-      border-radius: 28px;
-      padding: 6px;
-      background: linear-gradient(135deg, rgba(247, 202, 125, 0.62), rgba(244, 162, 184, 0.45), rgba(255, 240, 210, 0.55));
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 60px rgba(247, 202, 125, 0.22);
-      overflow: hidden;
-    }
-
-    .photo-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 23px;
-      overflow: hidden;
-      background: #0a0c18;
-    }
-
-    .photo-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 24%;
-      display: block;
-      animation: kenBurns 14s ease-in-out infinite alternate;
-    }
-
-    @keyframes kenBurns {
-      0% { transform: scale(1.0); }
-      100% { transform: scale(1.07); }
-    }
-
-    .photo-inner::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 55%, rgba(8, 10, 22, 0.38) 100%);
-      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <canvas id="stageCanvas"></canvas>
+  <canvas id="skyCanvas"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <!-- Couple Photo Reveal (Final "Us" Scene) -->
-  <div class="photo-wrap" id="photoWrap" aria-hidden="true">
-    <div class="photo-frame">
-      <div class="photo-inner">
-        <img src="couple-2027.jpg" alt="Us together" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Opening Intro Overlay -->
+  <!-- Opening Intro -->
   <div class="intro" id="introOverlay">
     <div class="intro-kicker">Midnight · Happy New Year 2027</div>
     <h1 class="intro-title">Hey Shuhu…</h1>
@@ -323,85 +418,64 @@
     </button>
   </div>
 
+  <!-- Header -->
   <header class="hud-top">
     <div class="brand">For My Shuhu ✨</div>
     <button class="sound-btn" id="soundBtn" type="button" aria-label="Toggle music">♪</button>
   </header>
 
-  <div class="hint">Drag through the stars • Tap for fireworks</div>
+  <!-- Crisp Animated Cinema Scenes -->
+  <main class="stage">
+    <section class="scene active" data-idx="0">
+      <div class="scene-kicker">A Brand New Chapter</div>
+      <div class="gold-year">2027</div>
+      <p class="scene-sub">A new year, new dreams, and my heart still whispering only your name…</p>
+    </section>
 
-  <div class="caption" id="caption">The loveliest beginning to a brand new year — right here with you.</div>
+    <section class="scene" data-idx="1">
+      <div class="scene-kicker">Under These Stars</div>
+      <h2 class="script-hero">Happy New Year</h2>
+      <p class="scene-sub">May every single morning of 2027 glow as softly as your smile.</p>
+    </section>
 
-  <nav class="dock" aria-label="Stardust scenes">
-    <button class="pill active" type="button" data-scene="0">2027</button>
-    <button class="pill" type="button" data-scene="1">Happy New Year</button>
-    <button class="pill" type="button" data-scene="2">Shuhu</button>
-    <button class="pill" type="button" data-scene="3">Forever</button>
-    <button class="pill" type="button" data-scene="4">Us ❤️</button>
+    <section class="scene" data-idx="2">
+      <div class="heart-aura">❤️</div>
+      <h2 class="script-hero">My Shuhu</h2>
+      <p class="scene-sub">My peace, my favorite person, my whole world — thank you for being mine.</p>
+    </section>
+
+    <section class="scene" data-idx="3">
+      <div class="scene-kicker">My Quiet Promise</div>
+      <h2 class="serif-hero">Always Yours</h2>
+      <p class="scene-sub">Whatever 2027 brings, I’ll still be right here holding your hand.</p>
+    </section>
+
+    <section class="scene" data-idx="4">
+      <div class="photo-frame">
+        <div class="photo-inner">
+          <img src="couple-2027.jpg" alt="Us together" />
+        </div>
+      </div>
+      <p class="scene-sub">Here’s to us, to 2027, and to every memory still waiting for us. ❤️</p>
+    </section>
+  </main>
+
+  <div class="tap-hint">Tap anywhere for fireworks</div>
+
+  <!-- Bottom Scene Selector -->
+  <nav class="dock" aria-label="Story chapters">
+    <button class="pill active" type="button" data-idx="0">2027</button>
+    <button class="pill" type="button" data-idx="1">Happy New Year</button>
+    <button class="pill" type="button" data-idx="2">Shuhu</button>
+    <button class="pill" type="button" data-idx="3">Always Yours</button>
+    <button class="pill" type="button" data-idx="4">Us ❤️</button>
   </nav>
 
   <script>
     (() => {
       'use strict';
 
-      const canvas = document.getElementById('stageCanvas');
-      const ctx = canvas.getContext('2d');
-      const off = document.createElement('canvas');
-      const offCtx = off.getContext('2d');
-
-      let W = 0;
-      let H = 0;
-      let DPR = 1;
-      let time = 0;
-      let last = performance.now();
-
-      // Scenes that morph smoothly like a glowing golden drone/stardust show
-      const SCENES = [
-        {
-          text: '2027',
-          duration: 6800,
-          caption: 'A new year, new dreams, and my heart still whispering only your name…',
-          colors: ['#fff6dc', '#f7ca7d', '#e8a256', '#ffd9e3']
-        },
-        {
-          text: 'HAPPY\nNEW YEAR',
-          duration: 7200,
-          caption: 'Happy New Year 2027! May every single day glow with your smile.',
-          colors: ['#fff8e8', '#f7ca7d', '#f4a2b8', '#f9e2b5']
-        },
-        {
-          text: 'SHUHU',
-          heart: true,
-          duration: 7200,
-          caption: 'My peace, my favorite person, my whole world — thank you for being mine.',
-          colors: ['#ffe8f0', '#f4a2b8', '#f7ca7d', '#ffffff']
-        },
-        {
-          text: 'ALWAYS\nYOURS',
-          heart: true,
-          duration: 7200,
-          caption: 'Whatever 2027 brings, I’ll still be right here holding your hand. ❤️',
-          colors: ['#fff5d6', '#f7ca7d', '#f4a2b8', '#d9c2ff']
-        },
-        {
-          isPhoto: true,
-          duration: 11000,
-          caption: 'Here’s to us, to 2027, and to every memory still waiting for us. ❤️',
-          colors: ['#fff6dc', '#f7ca7d', '#f4a2b8', '#ffe8f0']
-        }
-      ];
-
-      let sceneIdx = 0;
-      let autoTimer = null;
-      let particles = [];
-      let stars = [];
-      let shootingStars = [];
-      let bursts = [];
-      let pointer = { x: -9999, y: -9999, down: false };
-      const skyCanvas = document.createElement('canvas');
-      const skyCtx = skyCanvas.getContext('2d');
-
-      // Soft celesta music box
+      // --- Soft Web Audio Music Box ---
       class MusicBox {
         constructor() {
           this.ctx = null;
@@ -419,25 +493,34 @@
           if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           return true;
         }
-        note(freq, vol = 0.032, dur = 2.4) {
+        note(freq, vol = 0.032, dur = 2.5) {
           if (!this.on || !this.ctx || !freq) return;
           const now = this.ctx.currentTime;
           const o = this.ctx.createOscillator();
+          const h = this.ctx.createOscillator();
           const g = this.ctx.createGain();
+          const hg = this.ctx.createGain();
           o.type = 'sine';
+          h.type = 'triangle';
           o.frequency.setValueAtTime(freq, now);
+          h.frequency.setValueAtTime(freq * 2, now);
+          hg.gain.setValueAtTime(0.11, now);
           g.gain.setValueAtTime(0.0001, now);
           g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           o.connect(g);
+          h.connect(hg);
+          hg.connect(g);
           g.connect(this.ctx.destination);
           o.start(now);
+          h.start(now);
           o.stop(now + dur + 0.05);
+          h.stop(now + dur + 0.05);
         }
         chime() {
           if (!this.on) return;
-          this.note(783.99, 0.04, 1.8);
-          setTimeout(() => this.note(1046.5, 0.03, 2.0), 100);
+          this.note(659.25, 0.04, 1.8);
+          setTimeout(() => this.note(987.77, 0.032, 2.0), 110);
         }
         toggle() {
           if (!this.on && !this.ensure()) return false;
@@ -446,7 +529,7 @@
             this.timer = setInterval(() => {
               this.note(this.notes[this.step % this.notes.length]);
               this.step++;
-            }, 620);
+            }, 640);
           } else if (this.timer) {
             clearInterval(this.timer);
             this.timer = null;
@@ -457,63 +540,71 @@
 
       const audio = new MusicBox();
 
-      function renderRealSky() {
-        skyCanvas.width = Math.max(1, Math.floor(W));
-        skyCanvas.height = Math.max(1, Math.floor(H));
+      // --- Real Night Sky + Aurora Waves + Bokeh + Luminous Willow Fireworks ---
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      const skyBuffer = document.createElement('canvas');
+      const skyCtx = skyBuffer.getContext('2d');
 
-        // Deep atmospheric midnight gradient
-        const grad = skyCtx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, '#02040a');
-        grad.addColorStop(0.32, '#060f24');
-        grad.addColorStop(0.68, '#0c1a36');
-        grad.addColorStop(0.90, '#142240');
-        grad.addColorStop(1, '#1c2640');
-        skyCtx.fillStyle = grad;
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      let time = 0;
+      let last = performance.now();
+
+      let stars = [];
+      let bokehOrbs = [];
+      let meteors = [];
+      let rockets = [];
+      let trails = [];
+
+      const PALETTES = [
+        ['#fff8e4', '#f7cf86', '#f2a65e'],
+        ['#ffeaf0', '#f3a6bc', '#e8799b'],
+        ['#edf4ff', '#c9dfff', '#f7cf86']
+      ];
+
+      function buildSkyBuffer() {
+        skyBuffer.width = Math.max(1, Math.floor(W));
+        skyBuffer.height = Math.max(1, Math.floor(H));
+
+        const g = skyCtx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#02040a');
+        g.addColorStop(0.34, '#061026');
+        g.addColorStop(0.68, '#0c1c3a');
+        g.addColorStop(1, '#182442');
+        skyCtx.fillStyle = g;
         skyCtx.fillRect(0, 0, W, H);
 
-        // Subtle diagonal Milky Way nebula clouds
+        // Soft Milky Way nebula clouds
         const clouds = [
-          { x: W * 0.22, y: H * 0.20, r: Math.max(W, H) * 0.38, c: 'rgba(110, 146, 214, 0.09)' },
-          { x: W * 0.44, y: H * 0.38, r: Math.max(W, H) * 0.42, c: 'rgba(164, 148, 206, 0.075)' },
-          { x: W * 0.66, y: H * 0.52, r: Math.max(W, H) * 0.36, c: 'rgba(128, 166, 224, 0.08)' },
-          { x: W * 0.82, y: H * 0.24, r: Math.max(W, H) * 0.26, c: 'rgba(196, 174, 218, 0.05)' },
-          { x: W * 0.50, y: H * 0.96, r: Math.max(W, H) * 0.48, c: 'rgba(218, 178, 134, 0.06)' }
+          { x: W * 0.24, y: H * 0.22, r: Math.max(W, H) * 0.42, c: 'rgba(116, 152, 224, 0.10)' },
+          { x: W * 0.50, y: H * 0.42, r: Math.max(W, H) * 0.46, c: 'rgba(168, 142, 210, 0.08)' },
+          { x: W * 0.72, y: H * 0.56, r: Math.max(W, H) * 0.36, c: 'rgba(128, 170, 226, 0.08)' },
+          { x: W * 0.50, y: H * 0.96, r: Math.max(W, H) * 0.52, c: 'rgba(247, 198, 140, 0.07)' }
         ];
         for (const cl of clouds) {
-          const g = skyCtx.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, cl.r);
-          g.addColorStop(0, cl.c);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          skyCtx.fillStyle = g;
+          const rg = skyCtx.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, cl.r);
+          rg.addColorStop(0, cl.c);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          skyCtx.fillStyle = rg;
           skyCtx.fillRect(0, 0, W, H);
         }
 
-        // Dense faint Milky Way background star dust
-        const dustCount = Math.min(720, Math.floor((W * H) / 1600));
-        for (let i = 0; i < dustCount; i++) {
-          const along = Math.random();
-          const spread = (Math.random() + Math.random() + Math.random() - 1.5) * 0.34;
-          const x = (along * 1.15 - 0.08 + spread * 0.45) * W;
-          const y = (along * 0.82 + 0.05 + spread * 0.72) * H;
-          const r = Math.random() * 0.85 + 0.2;
-          const a = Math.random() * 0.48 + 0.10;
-          skyCtx.globalAlpha = a;
-          skyCtx.fillStyle = Math.random() < 0.35 ? '#d8e8ff' : Math.random() < 0.6 ? '#ffffff' : '#ffe9ce';
+        // Dense faint Milky Way star dust
+        const dust = Math.min(760, Math.floor((W * H) / 1500));
+        for (let i = 0; i < dust; i++) {
+          const t = Math.random();
+          const spread = (Math.random() + Math.random() + Math.random() - 1.5) * 0.36;
+          const x = (t * 1.15 - 0.08 + spread * 0.45) * W;
+          const y = (t * 0.84 + 0.04 + spread * 0.72) * H;
+          skyCtx.globalAlpha = 0.10 + Math.random() * 0.45;
+          skyCtx.fillStyle = Math.random() < 0.35 ? '#d4e6ff' : Math.random() < 0.68 ? '#ffffff' : '#ffe9cc';
           skyCtx.beginPath();
-          skyCtx.arc(x, y, r, 0, Math.PI * 2);
+          skyCtx.arc(x, y, 0.25 + Math.random() * 0.85, 0, Math.PI * 2);
           skyCtx.fill();
         }
         skyCtx.globalAlpha = 1;
-      }
-
-      function spawnShootingStar() {
-        shootingStars.push({
-          x: W * (0.08 + Math.random() * 0.62),
-          y: H * (0.05 + Math.random() * 0.28),
-          vx: 360 + Math.random() * 200,
-          vy: 140 + Math.random() * 110,
-          len: 100 + Math.random() * 75,
-          life: 1
-        });
       }
 
       function resize() {
@@ -526,201 +617,107 @@
         canvas.style.height = H + 'px';
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-        off.width = Math.max(1, Math.floor(W));
-        off.height = Math.max(1, Math.floor(H));
+        buildSkyBuffer();
 
-        renderRealSky();
-
-        // Astronomically tinted twinkling stars + crisp hero stars
-        const starColors = ['#cfe2ff', '#ffffff', '#fff6e8', '#ffe3bd', '#e4efff'];
+        const starPalette = ['#cfe2ff', '#ffffff', '#fff6e8', '#ffe3bd'];
         stars = [];
-        const sc = Math.min(340, Math.floor((W * H) / 3000));
+        const sc = Math.min(280, Math.floor((W * H) / 3600));
         for (let i = 0; i < sc; i++) {
-          const hero = Math.random() < 0.045;
+          const hero = Math.random() < 0.055;
           stars.push({
             x: Math.random() * W,
             y: Math.random() * H * 0.94,
-            r: hero ? (1.7 + Math.random() * 1.1) : (Math.random() * 1.3 + 0.3),
+            r: hero ? 1.8 + Math.random() * 1.0 : 0.35 + Math.random() * 1.2,
             p: Math.random() * Math.PI * 2,
-            s: Math.random() * 1.7 + 0.45,
-            col: starColors[Math.floor(Math.random() * starColors.length)],
+            s: 0.45 + Math.random() * 1.5,
+            c: starPalette[i % starPalette.length],
             hero
           });
         }
 
-        buildTargets(SCENES[sceneIdx]);
-      }
-
-      function sampleScenePoints(sc) {
-        if (sc.isPhoto) {
-          // Gently disperse stardust particles around the photo frame halo
-          const pts = [];
-          const count = W < 600 ? 180 : 280;
-          for (let i = 0; i < count; i++) {
-            const ang = (i / count) * Math.PI * 2;
-            const rx = Math.min(W * 0.48, 340) + (Math.random() - 0.5) * 90;
-            const ry = Math.min(H * 0.30, 215) + (Math.random() - 0.5) * 80;
-            pts.push({
-              x: W / 2 + Math.cos(ang) * rx,
-              y: H * 0.46 + Math.sin(ang) * ry
-            });
-          }
-          return pts;
-        }
-
-        offCtx.clearRect(0, 0, W, H);
-        offCtx.fillStyle = '#fff';
-        offCtx.textAlign = 'center';
-        offCtx.textBaseline = 'middle';
-
-        const lines = sc.text.split('\n');
-        const isSingle = lines.length === 1;
-        const baseFont = sc.text === '2027'
-          ? Math.min(W * 0.34, H * 0.36, 290)
-          : isSingle
-            ? Math.min(W * 0.22, H * 0.24, 190)
-            : Math.min(W * 0.145, H * 0.16, 132);
-
-        offCtx.font = `700 ${Math.round(baseFont)}px "Cormorant Garamond", Georgia, serif`;
-        const centerY = H * (sc.heart ? 0.40 : 0.44);
-        const lineH = baseFont * 1.02;
-        lines.forEach((line, i) => {
-          const y = centerY + (i - (lines.length - 1) / 2) * lineH;
-          offCtx.fillText(line, W / 2, y);
-        });
-
-        const step = Math.max(4, Math.min(7, Math.floor(Math.min(W, H) / 108)));
-        const img = offCtx.getImageData(0, 0, W, H).data;
-        const pts = [];
-        for (let y = 0; y < H; y += step) {
-          for (let x = 0; x < W; x += step) {
-            if (img[(y * W + x) * 4 + 3] > 140) {
-              pts.push({ x, y });
-            }
-          }
-        }
-
-        // Add delicate glowing heart outline beneath name
-        if (sc.heart) {
-          const hScale = Math.min(W, H) * 0.0082;
-          const hx0 = W / 2;
-          const hy0 = Math.min(H * 0.64, centerY + lineH * (lines.length * 0.62) + 28);
-          for (let i = 0; i < 110; i++) {
-            const t = (i / 110) * Math.PI * 2;
-            const hx = 16 * Math.pow(Math.sin(t), 3) * hScale;
-            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hScale;
-            pts.push({ x: hx0 + hx, y: hy0 + hy, isHeart: true });
-          }
-        }
-
-        // Cap particle count for locked 60fps on every phone
-        const maxPts = W < 600 ? 1150 : 1900;
-        if (pts.length > maxPts) {
-          const stride = pts.length / maxPts;
-          const trimmed = [];
-          for (let i = 0; i < maxPts; i++) {
-            trimmed.push(pts[Math.floor(i * stride)]);
-          }
-          return trimmed;
-        }
-        return pts;
-      }
-
-      function buildTargets(sc) {
-        const pts = sampleScenePoints(sc);
-        const palette = sc.colors;
-
-        while (particles.length < pts.length) {
-          particles.push({
+        // Soft dreamy depth-of-field bokeh orbs floating up slowly
+        bokehOrbs = [];
+        for (let i = 0; i < 16; i++) {
+          bokehOrbs.push({
             x: Math.random() * W,
             y: Math.random() * H,
-            vx: 0,
-            vy: 0,
-            tx: W / 2,
-            ty: H / 2,
-            r: 1.4 + Math.random() * 1.9,
-            col: palette[Math.floor(Math.random() * palette.length)],
-            ph: Math.random() * Math.PI * 2,
-            active: true
+            r: 22 + Math.random() * 58,
+            vy: -(7 + Math.random() * 11),
+            sway: Math.random() * Math.PI * 2,
+            a: 0.035 + Math.random() * 0.055,
+            c: i % 2 === 0 ? '247, 207, 134' : '243, 166, 188'
           });
         }
+      }
 
-        // Shuffle targets for dreamy swirling transitions
-        for (let i = pts.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pts[i];
-          pts[i] = pts[j];
-          pts[j] = tmp;
-        }
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          if (i < pts.length) {
-            p.tx = pts[i].x;
-            p.ty = pts[i].y;
-            p.active = true;
-            p.col = pts[i].isHeart ? '#f48ea8' : palette[i % palette.length];
-            p.r = pts[i].isHeart ? 2.1 + Math.random() * 1.2 : 1.35 + Math.random() * 1.85;
+      function drawAuroraRibbons() {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let r = 0; r < 2; r++) {
+          const baseY = H * (r === 0 ? 0.46 : 0.56);
+          const grad = ctx.createLinearGradient(0, baseY - 120, 0, baseY + 140);
+          if (r === 0) {
+            grad.addColorStop(0, 'rgba(247, 207, 134, 0)');
+            grad.addColorStop(0.5, 'rgba(247, 207, 134, 0.055)');
+            grad.addColorStop(1, 'rgba(247, 207, 134, 0)');
           } else {
-            p.active = false;
-            p.tx = Math.random() * W;
-            p.ty = Math.random() * H;
-            p.r = 1.0 + Math.random() * 0.9;
+            grad.addColorStop(0, 'rgba(243, 166, 188, 0)');
+            grad.addColorStop(0.5, 'rgba(243, 166, 188, 0.05)');
+            grad.addColorStop(1, 'rgba(243, 166, 188, 0)');
           }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, baseY);
+          for (let x = 0; x <= W; x += 36) {
+            const wave = Math.sin(x * 0.0045 + time * (0.35 + r * 0.14) + r * 2) * 38;
+            ctx.lineTo(x, baseY + wave);
+          }
+          ctx.lineTo(W, baseY + 140);
+          ctx.lineTo(0, baseY + 140);
+          ctx.closePath();
+          ctx.fill();
         }
+        ctx.restore();
       }
 
-      function spawnBurst(x, y) {
-        const cols = ['#fff6dc', '#f7ca7d', '#f4a2b8', '#e6d2ff'];
-        for (let i = 0; i < 42; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const spd = 40 + Math.random() * 155;
-          bursts.push({
-            x,
-            y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
+      function launchFirework(tx, ty) {
+        rockets.push({
+          x: tx ?? W * (0.14 + Math.random() * 0.72),
+          y: H + 12,
+          ty: ty ?? H * (0.14 + Math.random() * 0.34),
+          vy: -(420 + Math.random() * 180),
+          pal: PALETTES[Math.floor(Math.random() * PALETTES.length)]
+        });
+      }
+
+      function bloomFirework(r) {
+        const count = 48;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+          const spd = 65 + Math.random() * 145;
+          trails.push({
+            x: r.x,
+            y: r.y,
+            px: r.x,
+            py: r.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
             life: 1,
-            decay: 0.55 + Math.random() * 0.55,
-            r: 1.4 + Math.random() * 2.1,
-            col: cols[i % cols.length]
+            decay: 0.48 + Math.random() * 0.32,
+            c: r.pal[i % r.pal.length]
           });
         }
       }
 
-      const captionEl = document.getElementById('caption');
-      const photoWrap = document.getElementById('photoWrap');
-      const pills = Array.from(document.querySelectorAll('.pill'));
-
-      function setScene(idx, fromUser = false) {
-        sceneIdx = (idx + SCENES.length) % SCENES.length;
-        const sc = SCENES[sceneIdx];
-        buildTargets(sc);
-        photoWrap.classList.toggle('visible', !!sc.isPhoto);
-        captionEl.style.opacity = '0';
-        setTimeout(() => {
-          captionEl.textContent = sc.caption;
-          captionEl.style.opacity = '1';
-        }, 220);
-        pills.forEach((p, i) => p.classList.toggle('active', i === sceneIdx));
-        if (sc.isPhoto) {
-          spawnBurst(W * 0.25, H * 0.28);
-          spawnBurst(W * 0.75, H * 0.28);
-        }
-        if (fromUser) {
-          audio.chime();
-          spawnBurst(W / 2, H * 0.44);
-          restartAutoCycle();
-        }
-      }
-
-      function restartAutoCycle() {
-        clearTimeout(autoTimer);
-        const wait = SCENES[sceneIdx].duration || 7200;
-        autoTimer = setTimeout(() => {
-          setScene(sceneIdx + 1, false);
-          restartAutoCycle();
-        }, wait);
+      function spawnMeteor() {
+        meteors.push({
+          x: W * (0.08 + Math.random() * 0.6),
+          y: H * (0.04 + Math.random() * 0.25),
+          vx: 380 + Math.random() * 200,
+          vy: 140 + Math.random() * 110,
+          len: 110 + Math.random() * 70,
+          life: 1
+        });
       }
 
       function render(now) {
@@ -728,136 +725,158 @@
         last = now;
         time += dt;
 
-        // Real photographic night sky with Milky Way & star dust
-        ctx.drawImage(skyCanvas, 0, 0, W, H);
+        ctx.drawImage(skyBuffer, 0, 0, W, H);
+        drawAuroraRibbons();
 
-        // Twinkling multi-temperature stars + 4-point hero stars
+        // Twinkling real stars + 4-point diffraction hero stars
         for (const s of stars) {
           const a = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(time * s.s + s.p));
           ctx.globalAlpha = a;
-          ctx.fillStyle = s.col;
+          ctx.fillStyle = s.c;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
 
           if (s.hero) {
-            const spike = s.r * (4.2 + Math.sin(time * s.s + s.p) * 1.4);
-            ctx.strokeStyle = s.col;
+            const len = s.r * (4.4 + Math.sin(time * s.s + s.p) * 1.4);
+            ctx.strokeStyle = s.c;
             ctx.globalAlpha = a * 0.45;
-            ctx.lineWidth = 0.85;
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
-            ctx.moveTo(s.x - spike, s.y);
-            ctx.lineTo(s.x + spike, s.y);
-            ctx.moveTo(s.x, s.y - spike);
-            ctx.lineTo(s.x, s.y + spike);
+            ctx.moveTo(s.x - len, s.y);
+            ctx.lineTo(s.x + len, s.y);
+            ctx.moveTo(s.x, s.y - len);
+            ctx.lineTo(s.x, s.y + len);
             ctx.stroke();
 
-            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5.2);
+            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5.4);
             halo.addColorStop(0, 'rgba(225, 238, 255, 0.22)');
             halo.addColorStop(1, 'rgba(225, 238, 255, 0)');
             ctx.globalAlpha = a;
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r * 5.2, 0, Math.PI * 2);
+            ctx.arc(s.x, s.y, s.r * 5.4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
 
-        // Occasional realistic shooting stars
-        if (Math.random() < dt * 0.14 && shootingStars.length < 2) {
-          spawnShootingStar();
+        // Soft glowing bokeh orbs
+        for (const o of bokehOrbs) {
+          o.y += o.vy * dt;
+          const ox = o.x + Math.sin(time * 0.4 + o.sway) * 20;
+          if (o.y < -o.r) { o.y = H + o.r; o.x = Math.random() * W; }
+          const bg = ctx.createRadialGradient(ox, o.y, 0, ox, o.y, o.r);
+          bg.addColorStop(0, `rgba(${o.c}, ${o.a})`);
+          bg.addColorStop(1, `rgba(${o.c}, 0)`);
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(ox, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const sh = shootingStars[i];
-          sh.x += sh.vx * dt;
-          sh.y += sh.vy * dt;
-          sh.life -= dt * 0.85;
-          if (sh.life <= 0) { shootingStars.splice(i, 1); continue; }
-          const g = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.len, sh.y - sh.len * 0.42);
-          g.addColorStop(0, `rgba(255, 250, 240, ${sh.life})`);
-          g.addColorStop(0.35, `rgba(205, 224, 255, ${sh.life * 0.55})`);
-          g.addColorStop(1, 'rgba(205, 224, 255, 0)');
-          ctx.strokeStyle = g;
+
+        // Occasional realistic shooting stars
+        if (Math.random() < dt * 0.16 && meteors.length < 2) spawnMeteor();
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.life -= dt * 0.85;
+          if (m.life <= 0) { meteors.splice(i, 1); continue; }
+          const mg = ctx.createLinearGradient(m.x, m.y, m.x - m.len, m.y - m.len * 0.4);
+          mg.addColorStop(0, `rgba(255, 250, 240, ${m.life})`);
+          mg.addColorStop(0.4, `rgba(205, 224, 255, ${m.life * 0.5})`);
+          mg.addColorStop(1, 'rgba(205, 224, 255, 0)');
+          ctx.strokeStyle = mg;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(sh.x, sh.y);
-          ctx.lineTo(sh.x - sh.len, sh.y - sh.len * 0.42);
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.len, m.y - m.len * 0.4);
           ctx.stroke();
         }
 
-        // Interactive stardust particles
-        const repulseR = 92;
-        const repulseR2 = repulseR * repulseR;
+        // Ambient willow fireworks
+        if (Math.random() < dt * 0.34 && rockets.length < 3) launchFirework();
 
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          const breathe = p.active ? Math.sin(time * 1.9 + p.ph) * 1.6 : Math.sin(time * 0.6 + p.ph) * 10;
-          const dxT = p.tx + breathe - p.x;
-          const dyT = p.ty + Math.cos(time * 1.5 + p.ph) * (p.active ? 1.4 : 10) - p.y;
-
-          const spring = p.active ? 0.062 : 0.012;
-          p.vx += dxT * spring;
-          p.vy += dyT * spring;
-
-          // Repel smoothly from finger/mouse
-          const dxP = p.x - pointer.x;
-          const dyP = p.y - pointer.y;
-          const d2 = dxP * dxP + dyP * dyP;
-          if (d2 < repulseR2 && d2 > 0.1) {
-            const d = Math.sqrt(d2);
-            const f = (1 - d / repulseR) * 11;
-            p.vx += (dxP / d) * f;
-            p.vy += (dyP / d) * f;
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          const py = r.y;
+          r.y += r.vy * dt;
+          ctx.strokeStyle = 'rgba(255, 238, 198, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(r.x, py + 12);
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+          if (r.y <= r.ty) {
+            bloomFirework(r);
+            rockets.splice(i, 1);
           }
-
-          p.vx *= 0.84;
-          p.vy *= 0.84;
-          p.x += p.vx;
-          p.y += p.vy;
-
-          const twinkle = p.active ? (0.76 + 0.24 * Math.sin(time * 3.8 + p.ph)) : 0.22;
-          ctx.globalAlpha = twinkle;
-          ctx.fillStyle = p.col;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
         }
-        ctx.globalAlpha = 1;
 
-        // Firework tap bursts
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i];
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
-          b.vy += 90 * dt;
-          b.vx *= 0.98;
-          b.life -= b.decay * dt;
-          if (b.life <= 0) { bursts.splice(i, 1); continue; }
-          ctx.globalAlpha = Math.max(0, b.life);
-          ctx.fillStyle = b.col;
+        // Luminous silky firework willow streaks
+        for (let i = trails.length - 1; i >= 0; i--) {
+          const tr = trails[i];
+          tr.px = tr.x;
+          tr.py = tr.y;
+          tr.x += tr.vx * dt;
+          tr.y += tr.vy * dt;
+          tr.vy += 68 * dt;
+          tr.vx *= 0.975;
+          tr.life -= tr.decay * dt;
+          if (tr.life <= 0) { trails.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, tr.life);
+          ctx.strokeStyle = tr.c;
+          ctx.lineWidth = 1.8 * tr.life + 0.5;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(tr.px, tr.py);
+          ctx.lineTo(tr.x, tr.y);
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.globalAlpha = 1;
 
         requestAnimationFrame(render);
       }
 
-      // --- Controls ---
-      pills.forEach((pill) => {
-        pill.addEventListener('click', () => {
-          setScene(Number(pill.dataset.scene), true);
-        });
-      });
-
-      const soundBtn = document.getElementById('soundBtn');
+      // --- Scene Sequencing (Smooth, Unrushed Cinema Timing) ---
+      const DURATIONS = [6200, 6800, 6800, 6800, 11000];
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const pills = Array.from(document.querySelectorAll('.pill'));
       const introOverlay = document.getElementById('introOverlay');
       const startBtn = document.getElementById('startBtn');
+      const soundBtn = document.getElementById('soundBtn');
+
+      let current = 0;
+      let timer = null;
       let started = false;
 
-      function beginShow() {
+      function goTo(idx, fromUser = false) {
+        current = (idx + scenes.length) % scenes.length;
+        scenes.forEach((s, i) => s.classList.toggle('active', i === current));
+        pills.forEach((p, i) => p.classList.toggle('active', i === current));
+        if (current === 4) {
+          launchFirework(W * 0.25, H * 0.24);
+          setTimeout(() => launchFirework(W * 0.75, H * 0.22), 260);
+        } else if (fromUser) {
+          launchFirework(W * 0.5, H * 0.24);
+        }
+        if (fromUser) {
+          audio.chime();
+          scheduleNext();
+        }
+      }
+
+      function scheduleNext() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          goTo(current + 1, false);
+          scheduleNext();
+        }, DURATIONS[current]);
+      }
+
+      function begin() {
         if (started) return;
         started = true;
         introOverlay.classList.add('hidden');
@@ -866,17 +885,16 @@
           soundBtn.textContent = '♪';
         }
         audio.chime();
-        spawnBurst(W * 0.5, H * 0.42);
-        setTimeout(() => spawnBurst(W * 0.32, H * 0.34), 220);
-        setTimeout(() => spawnBurst(W * 0.68, H * 0.34), 440);
-        setScene(0, false);
-        restartAutoCycle();
+        launchFirework(W * 0.30, H * 0.24);
+        setTimeout(() => launchFirework(W * 0.70, H * 0.22), 240);
+        scheduleNext();
       }
 
-      introOverlay.addEventListener('click', beginShow);
-      startBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        beginShow();
+      introOverlay.addEventListener('click', begin);
+      startBtn.addEventListener('click', (e) => { e.stopPropagation(); begin(); });
+
+      pills.forEach((p) => {
+        p.addEventListener('click', () => goTo(Number(p.dataset.idx), true));
       });
 
       soundBtn.addEventListener('click', () => {
@@ -884,26 +902,14 @@
         soundBtn.textContent = on ? '♪' : '🔇';
       });
 
-      canvas.addEventListener('pointermove', (e) => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-      });
-      canvas.addEventListener('pointerleave', () => {
-        pointer.x = -9999;
-        pointer.y = -9999;
-      });
-      canvas.addEventListener('pointerdown', (e) => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        spawnBurst(e.clientX, e.clientY);
+      canvas.addEventListener('click', (e) => {
+        if (!started) return;
+        launchFirework(e.clientX, Math.min(H * 0.58, e.clientY));
         audio.chime();
       });
 
       window.addEventListener('resize', resize);
       resize();
-      // Paint clean dark base on first frame
-      ctx.fillStyle = '#03040a';
-      ctx.fillRect(0, 0, W, H);
       requestAnimationFrame(render);
     })();
   </script>
